@@ -8,6 +8,18 @@
 /tavis-blog/*  /blog/:splat  301
 
 # tavis.live's other addresses, from its sitemap.xml (November 2026).
+# Each tavis.live tutor profile lands on the same tutor's page; one it had for a tutor no longer listed lands on /tutors.
+/tutor-profile/ms-suhada  /tutors/ms-suhada  301
+/tutor-profile/sir-kamal  /tutors/sir-kamal  301
+/tutor-profile/sir-azri  /tutors/sir-azri  301
+/tutor-profile/sir-syamim  /tutors/sir-syamim  301
+/tutor-profile/ms-mira  /tutors/ms-mira  301
+/tutor-profile/ms-shwaarna  /tutors/ms-shwaarna  301
+/tutor-profile/ms-aida  /tutors/ms-aida  301
+/tutor-profile/sir-ameer  /tutors/sir-ameer  301
+/tutor-profile/sir-farid  /tutors/sir-farid  301
+/tutor-profile/ms-fathirah  /tutors/ms-fathirah  301
+/tutor-profile/sir-izaat  /tutors/sir-izaat  301
 /tutor-profile/*  /tutors  301
 /pricing/*  /online-tuition#pricing  301
 /product/*  /online-tuition#pricing  301

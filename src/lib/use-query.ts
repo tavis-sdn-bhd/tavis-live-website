@@ -24,11 +24,9 @@ export function useQuery(): URLSearchParams | null {
   return search === null ? null : new URLSearchParams(search);
 }
 
-/**
- * Sets parameters (null removes one) and keeps the rest. `push` adds a history entry, so Back undoes the change;
- * otherwise the current entry is replaced, so a filter is in the address to share without filling the history.
- */
-export function setQuery(changes: Record<string, string | null>, { push = false } = {}) {
+/** Sets parameters (null removes one) and keeps the rest, replacing the history entry: the address can be shared,
+    and the history doesn't fill with every filter tried. */
+export function setQuery(changes: Record<string, string | null>) {
   const params = new URLSearchParams(window.location.search);
   for (const [name, value] of Object.entries(changes)) {
     if (value === null) params.delete(name);
@@ -36,7 +34,6 @@ export function setQuery(changes: Record<string, string | null>, { push = false 
   }
   const query = params.toString();
   const url = window.location.pathname + (query ? "?" + query : "") + window.location.hash;
-  if (push) window.history.pushState(window.history.state, "", url);
-  else window.history.replaceState(window.history.state, "", url);
+  window.history.replaceState(window.history.state, "", url);
   for (const notify of listeners) notify();
 }

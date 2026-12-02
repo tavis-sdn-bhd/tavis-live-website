@@ -18,6 +18,9 @@ export type RosterTutor = {
   /** The profile's subjects, then any other subject they teach on the timetable. The first sets the card's colour. */
   readonly subjects: readonly [string, ...string[]];
   readonly credential?: string;
+  readonly intro?: string;
+  /** The YouTube id of a short preview of their class. */
+  readonly video?: string;
   readonly portrait: Portrait | null;
   /** In week order: by day, then start time, then form. */
   readonly lessons: readonly Lesson[];
@@ -35,6 +38,17 @@ const subjectName = (name: string) => spellings[name] ?? name;
 
 /** A name as the timetable and the profiles can both spell it: "Ms. Suhada" and " ms suhada" are one tutor. */
 const key = (name: string) => name.replace(/\./g, "").trim().replace(/\s+/g, " ").toLowerCase();
+
+/** "https://www.youtube.com/watch?v=qvSalB3BdF4" or "https://youtu.be/qvSalB3BdF4" → "qvSalB3BdF4". */
+function youtubeId(link: string) {
+  const url = new URL(link);
+  const id = url.hostname === "youtu.be" ? url.pathname.slice(1) : url.searchParams.get("v");
+  if (!id) throw new Error(`Not a YouTube video link: ${link}`);
+  return id;
+}
+
+/** Where a tutor's own page is. */
+export const tutorHref = (tutor: Pick<RosterTutor, "slug">) => "/tutors/" + tutor.slug;
 
 /** "Ms Suhada" → "ms-suhada", as tavis.live's profile links have it. */
 export const slugOf = (name: string) => key(name).replace(/[^a-z0-9]+/g, "-");
@@ -66,6 +80,8 @@ export function roster(timetable: Timetable, profiles: readonly Tutor[] = tuitio
       slug: slugOf(profile.name),
       subjects: [first ?? subjectName(profile.subjects[0]), ...rest],
       credential: profile.credential,
+      intro: profile.intro,
+      video: profile.video && youtubeId(profile.video),
       portrait: { src: profile.src, w: profile.w, h: profile.h },
       lessons,
     };
@@ -98,3 +114,19 @@ export function subjectsOn(tutors: readonly RosterTutor[], timetable: Timetable,
 
 /** A tutor's lessons as a Monday-to-Friday week of slots, each day in time order: the shape `nextClass` reads. */
 export const weekOf = (lessons: readonly Lesson[]): Slot[][] => [0, 1, 2, 3, 4].map((day) => lessons.filter((l) => l.day === day).map((l) => l.slot));
+
+/** Other tutors to suggest from a tutor's page: those who share a subject with them first, then the rest, in roster order. */
+export function relatedTutors(tutors: readonly RosterTutor[], tutor: RosterTutor, count: number): RosterTutor[] {
+  const others = tutors.filter((t) => t.slug !== tutor.slug);
+  const shares = (t: RosterTutor) => t.subjects.some((s) => tutor.subjects.includes(s));
+  return [...others.filter(shares), ...others.filter((t) => !shares(t))].slice(0, count);
+}
+
+/** What a tutor's page says about itself to search engines and link previews. */
+export function tutorMeta(tutor: RosterTutor) {
+  const subjects = tutor.subjects.join(", ");
+  return {
+    title: tutor.name + " · " + subjects + " — Tavis",
+    description: tutor.intro ?? `${tutor.name} teaches ${subjects} in Tavis’s live online classes.`,
+  };
+}

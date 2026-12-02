@@ -66,8 +66,10 @@ const untranslated = [
 ];
 /** src paths the Malay site doesn't get its own copy of. Pages are written separately, below. */
 const notMirrored = ["ms/", "pages/", "styles/", "middleware.ts", "worker.ts", "live.config.ts"];
+/** The route files behind `twinnedUnder` in lib/locale.ts: one page each, a twin for every page they build. */
+const twinnedRoutes = ["tutors/[slug].astro"];
 /** The pages with a Malay twin, by file under src/pages, from the list the site's links use. */
-const localizedPages = twinned.map((route) => (route === "/" ? "index.astro" : `${route.slice(1)}.astro`));
+const localizedPages = [...twinned.map((route) => (route === "/" ? "index.astro" : `${route.slice(1)}.astro`)), ...twinnedRoutes];
 
 /** JSX attributes whose strings are never copy. */
 const codeAttributes = new Set(["className", "class", "id", "href", "src", "key", "type", "rel", "target", "role", "lang", "hrefLang", "htmlFor", "name", "autoComplete", "inputMode", "d", "viewBox", "fill", "stroke", "method", "action", "slot", "loading", "decoding", "fetchPriority", "sizes", "srcSet", "data-motion"]);
@@ -272,7 +274,7 @@ for (const name of localizedPages) {
   const rel = `pages/${name}`;
   const translated = translateFile(rel, readFileSync(path.join(src, rel), "utf8"));
   if (translated === null) throw new Error(`Not a page: ${rel}`);
-  mkdirSync(pagesOut, { recursive: true });
+  mkdirSync(path.dirname(path.join(pagesOut, name)), { recursive: true });
   writeFileSync(path.join(pagesOut, name), translated);
 }
 

@@ -1,0 +1,24 @@
+---
+// One page per tutor on the roster, built once at deploy from the profiles and the timetable EmDash holds then, so a
+// tutor the timetable adds gets a page on the next build (README, Editing).
+export const prerender = true;
+import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
+import { routePath } from "@/lib/pathname";
+import { loadTimetable } from "@/lib/timetable-data";
+import { roster, tutorMeta } from "@/lib/tutors";
+import Layout from "@/layouts/Ba.astro";
+import Page from "@/views/ba/tutor";
+
+export const getStaticPaths = (async () => {
+  const timetable = await loadTimetable();
+  return roster(timetable).map((tutor) => ({ params: { slug: tutor.slug }, props: { timetable, slug: tutor.slug, meta: tutorMeta(tutor) } }));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { timetable, slug, meta } = Astro.props;
+---
+
+<Layout path="/tutors" meta={meta}>
+  <Page client:idle path={routePath(Astro.url)} timetable={timetable} slug={slug} />
+</Layout>

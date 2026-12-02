@@ -12,10 +12,14 @@ export const localePrefix: Record<Locale, string> = { en: "", ms: "/ms" };
     English-only: the blog, /get (which sends phones to their store) and the 404. */
 export const twinned = ["/", "/question-universe", "/rewards", "/online-tuition", "/tutors", "/parents", "/about"] as const;
 
-/** Whether a path ("/rewards#earn", "/ms/rewards") is one of the pages with a Malay twin. */
+/** Sections whose every page has a Malay twin: each tutor's page under /tutors. scripts/i18n/generate.ts writes their
+    route files' twins, which it names in `twinnedRoutes`. */
+export const twinnedUnder = ["/tutors/"] as const;
+
+/** Whether a path ("/rewards#earn", "/ms/rewards", "/tutors/ms-suhada") is one of the pages with a Malay twin. */
 export function hasTwin(path: string) {
   const page = unprefixed(path.replace(/[?#].*$/, ""));
-  return twinned.some((p) => p === page);
+  return twinned.some((p) => p === page) || twinnedUnder.some((section) => page.startsWith(section) && page.length > section.length);
 }
 
 /** A path without its language prefix: "/ms/rewards" → "/rewards", "/ms" → "/". */
