@@ -210,20 +210,21 @@
     "full": 426
   },
   "/assets/tutor-ameer.webp": {
-    "base": "/variants/tutor-ameer.eff3bef1",
+    "base": "/variants/tutor-ameer.c0c49750",
     "widths": [
       256,
-      384
+      384,
+      512
     ],
-    "full": 500
+    "full": 533
   },
   "/assets/tutor-azri.webp": {
-    "base": "/variants/tutor-azri.e1c295ae",
+    "base": "/variants/tutor-azri.94912405",
     "widths": [
       256,
       384
     ],
-    "full": 478
+    "full": 461
   },
   "/assets/tutor-farid.webp": {
     "base": "/variants/tutor-farid.26d34f9e",
@@ -234,36 +235,36 @@
     "full": 500
   },
   "/assets/tutor-fathirah.webp": {
-    "base": "/variants/tutor-fathirah.e25a5696",
+    "base": "/variants/tutor-fathirah.dbcf7f0a",
     "widths": [
       256,
       384
     ],
-    "full": 386
+    "full": 478
   },
   "/assets/tutor-izaat.webp": {
-    "base": "/variants/tutor-izaat.34227794",
+    "base": "/variants/tutor-izaat.78288351",
     "widths": [
       256,
       384
     ],
-    "full": 445
+    "full": 441
   },
   "/assets/tutor-kamal.webp": {
-    "base": "/variants/tutor-kamal.c0e147d8",
+    "base": "/variants/tutor-kamal.db523116",
     "widths": [
       256,
       384
     ],
-    "full": 464
+    "full": 399
   },
   "/assets/tutor-mira.webp": {
-    "base": "/variants/tutor-mira.6c4d3c20",
+    "base": "/variants/tutor-mira.b347214f",
     "widths": [
       256,
       384
     ],
-    "full": 433
+    "full": 484
   },
   "/assets/tutor-shwarrna.webp": {
     "base": "/variants/tutor-shwarrna.ee58e483",
@@ -274,20 +275,21 @@
     "full": 404
   },
   "/assets/tutor-sue-dino.webp": {
-    "base": "/variants/tutor-sue-dino.d7b254e9",
+    "base": "/variants/tutor-sue-dino.f696722e",
     "widths": [
       256,
-      384
+      384,
+      512
     ],
-    "full": 450
+    "full": 520
   },
   "/assets/tutor-syamim.webp": {
-    "base": "/variants/tutor-syamim.ee93acf5",
+    "base": "/variants/tutor-syamim.cbb8e21e",
     "widths": [
       256,
       384
     ],
-    "full": 474
+    "full": 439
   },
   "/assets/tutors.webp": {
     "base": "/variants/tutors.30464940",
