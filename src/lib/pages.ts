@@ -169,7 +169,7 @@ export const tuitionPage = {
       { name: "Sir Syamim", subjects: ["Bahasa Melayu"], credential: "First-class honours, Malay", src: "/assets/tutor-syamim.webp", w: 439, h: 800 },
       { name: "Ms Mira", subjects: ["English"], credential: dotted("First-class TESL", "7 years"), src: "/assets/tutor-mira.webp", w: 484, h: 800 },
       { name: "Ms Shwaarna", subjects: ["Bahasa Melayu", "English"], credential: "7+ years teaching", src: "/assets/tutor-shwarrna.webp", w: 404, h: 800 },
-      { name: "Ms Aida", subjects: ["Sejarah"], credential: "First-class B.Ed (History)", src: "/assets/tutor-aida.webp", w: 426, h: 800 },
+      { name: "Ms Aida", subjects: ["Sejarah"], credential: "First-class B.Ed (History)", src: "/assets/tutor-aida.webp", w: 531, h: 800 },
       { name: "Sir Ameer", subjects: ["Fizik"], credential: "Best Performance Tutor 2023", src: "/assets/tutor-ameer.webp", w: 533, h: 800 },
       { name: "Sir Farid", subjects: ["Prinsip Perakaunan"], credential: "Speaker at SBP and MARA schools", src: "/assets/tutor-farid.webp", w: 500, h: 703 },
       { name: "Ms Fathirah", subjects: ["Sejarah"], credential: "PhD candidate, UPM", src: "/assets/tutor-fathirah.webp", w: 478, h: 800 },

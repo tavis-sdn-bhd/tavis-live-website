@@ -202,12 +202,13 @@
     "full": 1059
   },
   "/assets/tutor-aida.webp": {
-    "base": "/variants/tutor-aida.cb76d578",
+    "base": "/variants/tutor-aida.854698fc",
     "widths": [
       256,
-      384
+      384,
+      512
     ],
-    "full": 426
+    "full": 531
   },
   "/assets/tutor-ameer.webp": {
     "base": "/variants/tutor-ameer.c0c49750",
