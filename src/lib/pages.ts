@@ -150,6 +150,34 @@ const dotted = (...parts: string[]) => parts.join(credentialDot);
 export const signUpFor = (plan: { readonly name: string; readonly total: number }) =>
   whatsappWith(`I'd like to sign up for the ${plan.name} tuition plan (${ringgit(plan.total)}). My child is in Form `);
 
+/** A tutor card. `credential` is optional: a tutor appears with name and subjects until one is supplied. */
+export type Tutor = {
+  readonly name: string;
+  /** At least one: the first sets the card's colour. */
+  readonly subjects: readonly [string, ...string[]];
+  readonly credential?: string;
+  readonly src: string;
+  readonly w: number;
+  readonly h: number;
+};
+
+const tutors: readonly Tutor[] = [
+  { name: "Cikgu Sue Dino", subjects: ["Sains", "Biologi", "Kimia"], credential: "Writes KSSM science modules", src: "/assets/tutor-sue-dino.webp", w: 520, h: 800 },
+  { name: "Sir Kamal", subjects: ["Sejarah"], credential: dotted("Sejarah examiner", "25 years"), src: "/assets/tutor-kamal.webp", w: 399, h: 800 },
+  { name: "Sir Azri", subjects: ["Matematik", "Perniagaan"], credential: "Tutoring since 2009", src: "/assets/tutor-azri.webp", w: 461, h: 800 },
+  { name: "Sir Syamim", subjects: ["Bahasa Melayu"], credential: "First-class honours, Malay", src: "/assets/tutor-syamim.webp", w: 439, h: 800 },
+  { name: "Ms Mira", subjects: ["English"], credential: dotted("First-class TESL", "7 years"), src: "/assets/tutor-mira.webp", w: 484, h: 800 },
+  { name: "Ms Shwaarna", subjects: ["Bahasa Melayu", "English"], credential: "7+ years teaching", src: "/assets/tutor-shwarrna.webp", w: 404, h: 800 },
+  { name: "Ms Aida", subjects: ["Sejarah"], credential: "First-class B.Ed (History)", src: "/assets/tutor-aida.webp", w: 531, h: 800 },
+  { name: "Sir Ameer", subjects: ["Fizik", "Matematik"], credential: "Best Performance Tutor 2023", src: "/assets/tutor-ameer.webp", w: 533, h: 800 },
+  { name: "Sir Farid", subjects: ["Prinsip Perakaunan"], credential: "Speaker at SBP and MARA schools", src: "/assets/tutor-farid.webp", w: 500, h: 703 },
+  { name: "Ms Fathirah", subjects: ["Sejarah"], credential: "PhD candidate, UPM", src: "/assets/tutor-fathirah.webp", w: 478, h: 800 },
+  { name: "Sir Izaat", subjects: ["Matematik Tambahan", "Matematik"], credential: dotted("10+ years", "Mathematical Science"), src: "/assets/tutor-izaat.webp", w: 441, h: 800 },
+  { name: "Sir Shahiran", subjects: ["Sejarah"], src: "/assets/tutor-shahiran.webp", w: 469, h: 800 },
+  { name: "Ms Shamema", subjects: ["Prinsip Perakaunan"], src: "/assets/tutor-shamema.webp", w: 415, h: 800 },
+  { name: "Ms Fatehah", subjects: ["Sains"], src: "/assets/tutor-fatehah.webp", w: 381, h: 800 },
+];
+
 export const tuitionPage = {
   hero: {
     title: ["Learn from experts."],
@@ -162,19 +190,7 @@ export const tuitionPage = {
     title: "Meet the tutors",
     accent: "behind your progress.",
     body: "Examiners, module writers and experienced teachers.",
-    list: [
-      { name: "Cikgu Sue Dino", subjects: ["Sains", "Biologi", "Kimia"], credential: "Writes KSSM science modules", src: "/assets/tutor-sue-dino.webp", w: 520, h: 800 },
-      { name: "Sir Kamal", subjects: ["Sejarah"], credential: dotted("Sejarah examiner", "25 years"), src: "/assets/tutor-kamal.webp", w: 399, h: 800 },
-      { name: "Sir Azri", subjects: ["Matematik", "Perniagaan"], credential: "Tutoring since 2009", src: "/assets/tutor-azri.webp", w: 461, h: 800 },
-      { name: "Sir Syamim", subjects: ["Bahasa Melayu"], credential: "First-class honours, Malay", src: "/assets/tutor-syamim.webp", w: 439, h: 800 },
-      { name: "Ms Mira", subjects: ["English"], credential: dotted("First-class TESL", "7 years"), src: "/assets/tutor-mira.webp", w: 484, h: 800 },
-      { name: "Ms Shwaarna", subjects: ["Bahasa Melayu", "English"], credential: "7+ years teaching", src: "/assets/tutor-shwarrna.webp", w: 404, h: 800 },
-      { name: "Ms Aida", subjects: ["Sejarah"], credential: "First-class B.Ed (History)", src: "/assets/tutor-aida.webp", w: 531, h: 800 },
-      { name: "Sir Ameer", subjects: ["Fizik"], credential: "Best Performance Tutor 2023", src: "/assets/tutor-ameer.webp", w: 533, h: 800 },
-      { name: "Sir Farid", subjects: ["Prinsip Perakaunan"], credential: "Speaker at SBP and MARA schools", src: "/assets/tutor-farid.webp", w: 500, h: 703 },
-      { name: "Ms Fathirah", subjects: ["Sejarah"], credential: "PhD candidate, UPM", src: "/assets/tutor-fathirah.webp", w: 478, h: 800 },
-      { name: "Sir Izaat", subjects: ["Matematik Tambahan"], credential: dotted("10+ years", "Mathematical Science"), src: "/assets/tutor-izaat.webp", w: 441, h: 800 },
-    ],
+    list: tutors,
   },
   timetable: {
     id: "timetable",

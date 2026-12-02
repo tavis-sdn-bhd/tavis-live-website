@@ -235,6 +235,13 @@
     ],
     "full": 500
   },
+  "/assets/tutor-fatehah.webp": {
+    "base": "/variants/tutor-fatehah.8bbe25f6",
+    "widths": [
+      256
+    ],
+    "full": 381
+  },
   "/assets/tutor-fathirah.webp": {
     "base": "/variants/tutor-fathirah.ce88e99f",
     "widths": [
@@ -266,6 +273,22 @@
       384
     ],
     "full": 484
+  },
+  "/assets/tutor-shahiran.webp": {
+    "base": "/variants/tutor-shahiran.af60ab41",
+    "widths": [
+      256,
+      384
+    ],
+    "full": 469
+  },
+  "/assets/tutor-shamema.webp": {
+    "base": "/variants/tutor-shamema.68cd2bd4",
+    "widths": [
+      256,
+      384
+    ],
+    "full": 415
   },
   "/assets/tutor-shwarrna.webp": {
     "base": "/variants/tutor-shwarrna.ee58e483",

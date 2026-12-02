@@ -68,14 +68,16 @@ export function TutorGrid() {
               </div>
               <div className="@container flex flex-1 flex-col p-3.5 sm:p-5">
                 <h3 className="text-[1.125rem] leading-tight text-forest sm:text-[1.375rem]">{t.name}</h3>
-                <p className="mt-1 text-small font-semibold text-muted">
-                  {t.credential.split(credentialDot).map((part, i) => (
-                    <span key={part} className="max-sm:block">
-                      {i > 0 && <span className="max-sm:hidden">{credentialDot}</span>}
-                      {part}
-                    </span>
-                  ))}
-                </p>
+                {t.credential && (
+                  <p className="mt-1 text-small font-semibold text-muted">
+                    {t.credential.split(credentialDot).map((part, i) => (
+                      <span key={part} className="max-sm:block">
+                        {i > 0 && <span className="max-sm:hidden">{credentialDot}</span>}
+                        {part}
+                      </span>
+                    ))}
+                  </p>
+                )}
                 <p className="mt-auto flex flex-wrap gap-1.5 pt-4">
                   {t.subjects.map((s) => (
                     <SubjectChip key={s} name={s} lang="ms" className="w-min max-w-full @[10rem]:w-auto sm:whitespace-nowrap sm:text-small" />
