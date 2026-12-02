@@ -202,7 +202,7 @@
     "full": 1059
   },
   "/assets/tutor-aida.webp": {
-    "base": "/variants/tutor-aida.854698fc",
+    "base": "/variants/tutor-aida.6257b4e8",
     "widths": [
       256,
       384,
@@ -211,7 +211,7 @@
     "full": 531
   },
   "/assets/tutor-ameer.webp": {
-    "base": "/variants/tutor-ameer.c0c49750",
+    "base": "/variants/tutor-ameer.c11662ad",
     "widths": [
       256,
       384,
@@ -220,7 +220,7 @@
     "full": 533
   },
   "/assets/tutor-azri.webp": {
-    "base": "/variants/tutor-azri.94912405",
+    "base": "/variants/tutor-azri.788dfe7a",
     "widths": [
       256,
       384
@@ -236,7 +236,7 @@
     "full": 500
   },
   "/assets/tutor-fathirah.webp": {
-    "base": "/variants/tutor-fathirah.dbcf7f0a",
+    "base": "/variants/tutor-fathirah.ce88e99f",
     "widths": [
       256,
       384
@@ -244,7 +244,7 @@
     "full": 478
   },
   "/assets/tutor-izaat.webp": {
-    "base": "/variants/tutor-izaat.78288351",
+    "base": "/variants/tutor-izaat.e0d3ca78",
     "widths": [
       256,
       384
@@ -252,7 +252,7 @@
     "full": 441
   },
   "/assets/tutor-kamal.webp": {
-    "base": "/variants/tutor-kamal.db523116",
+    "base": "/variants/tutor-kamal.28a8d795",
     "widths": [
       256,
       384
@@ -260,7 +260,7 @@
     "full": 399
   },
   "/assets/tutor-mira.webp": {
-    "base": "/variants/tutor-mira.b347214f",
+    "base": "/variants/tutor-mira.7db18aff",
     "widths": [
       256,
       384
@@ -276,7 +276,7 @@
     "full": 404
   },
   "/assets/tutor-sue-dino.webp": {
-    "base": "/variants/tutor-sue-dino.f696722e",
+    "base": "/variants/tutor-sue-dino.76157028",
     "widths": [
       256,
       384,
@@ -285,7 +285,7 @@
     "full": 520
   },
   "/assets/tutor-syamim.webp": {
-    "base": "/variants/tutor-syamim.cbb8e21e",
+    "base": "/variants/tutor-syamim.cfafc1f2",
     "widths": [
       256,
       384
