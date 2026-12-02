@@ -2,12 +2,10 @@
 
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import { createContext, useContext, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
-import { timetable, timetable2027, type Form, type Slot, type Timetable } from "@/lib/pages";
+import { forms, timetable, timetable2027, type Form, type Slot, type Timetable } from "@/lib/pages";
 import { easeOutExpo } from "./motion";
 import { subjectDot, subjectKey, subjectLang } from "./subject";
 import { cx } from "./ui";
-
-const forms: readonly Form[] = [1, 2, 3, 4, 5];
 
 /** The timetable the grid draws: the transcribed 2027 one, unless a page provides another, as the CMS-backed site does. */
 export const TimetableContext = createContext<Timetable>(timetable);

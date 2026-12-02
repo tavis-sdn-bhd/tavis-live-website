@@ -162,7 +162,7 @@ export type Tutor = {
 };
 
 const tutors: readonly Tutor[] = [
-  { name: "Cikgu Sue Dino", subjects: ["Sains", "Biologi", "Kimia"], credential: "Writes KSSM science modules", src: "/assets/tutor-sue-dino.webp", w: 520, h: 800 },
+  { name: "Ms Suhada", subjects: ["Sains", "Biologi", "Kimia"], credential: "Writes KSSM science modules", src: "/assets/tutor-sue-dino.webp", w: 520, h: 800 },
   { name: "Sir Kamal", subjects: ["Sejarah"], credential: dotted("Sejarah examiner", "25 years"), src: "/assets/tutor-kamal.webp", w: 399, h: 800 },
   { name: "Sir Azri", subjects: ["Matematik", "Perniagaan"], credential: "Tutoring since 2009", src: "/assets/tutor-azri.webp", w: 461, h: 800 },
   { name: "Sir Syamim", subjects: ["Bahasa Melayu"], credential: "First-class honours, Malay", src: "/assets/tutor-syamim.webp", w: 439, h: 800 },
@@ -170,7 +170,7 @@ const tutors: readonly Tutor[] = [
   { name: "Ms Shwaarna", subjects: ["Bahasa Melayu", "English"], credential: "7+ years teaching", src: "/assets/tutor-shwarrna.webp", w: 404, h: 800 },
   { name: "Ms Aida", subjects: ["Sejarah"], credential: "First-class B.Ed (History)", src: "/assets/tutor-aida.webp", w: 531, h: 800 },
   { name: "Sir Ameer", subjects: ["Fizik", "Matematik"], credential: "Best Performance Tutor 2023", src: "/assets/tutor-ameer.webp", w: 533, h: 800 },
-  { name: "Sir Farid", subjects: ["Prinsip Perakaunan"], credential: "Speaker at SBP and MARA schools", src: "/assets/tutor-farid.webp", w: 500, h: 703 },
+  { name: "Sir Farid", subjects: ["Prinsip Perakaunan", "Perniagaan"], credential: "Speaker at SBP and MARA schools", src: "/assets/tutor-farid.webp", w: 500, h: 703 },
   { name: "Ms Fathirah", subjects: ["Sejarah"], credential: "PhD candidate, UPM", src: "/assets/tutor-fathirah.webp", w: 478, h: 800 },
   { name: "Sir Izaat", subjects: ["Matematik Tambahan", "Matematik"], credential: dotted("10+ years", "Mathematical Science"), src: "/assets/tutor-izaat.webp", w: 441, h: 800 },
   { name: "Sir Shahiran", subjects: ["Sejarah"], src: "/assets/tutor-shahiran.webp", w: 469, h: 800 },
@@ -394,6 +394,8 @@ export function minutes(time: string) {
 
 export type Form = keyof typeof timetable2027.forms;
 
+export const forms: readonly Form[] = [1, 2, 3, 4, 5];
+
 /** A form's week, each day in time order. Sorted once at module load. */
 export const weekByForm = Object.fromEntries(
   Object.entries(timetable2027.forms).map(([form, week]) => [
@@ -419,7 +421,7 @@ export const upcomingClass = { form: 5 as Form, slot: upcomingSlot as Slot };
 
 /** Every subject on the 2027 timetable in the order it first appears, with the forms that take it. */
 const formsOf = new Map<string, Form[]>();
-for (const form of Object.keys(timetable2027.forms).map(Number) as Form[]) {
+for (const form of forms) {
   for (const slot of timetable2027.forms[form].flat()) {
     const forms = formsOf.get(slot.subject) ?? [];
     if (!forms.includes(form)) formsOf.set(slot.subject, [...forms, form]);
@@ -589,7 +591,7 @@ export const tutorsPage = {
     title: ["Meet the tutors."],
     body: `${tuitionPage.tutors.body} They run Tavis’s live online classes for ${allForms}.`,
   },
-  list: { id: "tutors", title: "Our tutors.", cta: "See the tutors", all: "All subjects" },
+  list: { id: "tutors", title: "Our tutors.", cta: "See the tutors", all: "All subjects", allForms: "All forms" },
   closing: { title: "Learn with them.", body: tuitionPage.hero.body, cta: "Explore online tuition" },
 } as const;
 

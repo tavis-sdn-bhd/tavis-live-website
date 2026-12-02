@@ -2,9 +2,11 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { Image } from "@/components/image";
-import { useContext, useId, useState, useSyncExternalStore } from "react";
+import { useContext, useId, useState } from "react";
 import { minutes, tuitionPage, type Form, type Slot } from "@/lib/pages";
-import { everyMinute, malaysiaNow, nextClass, type ClockHost } from "@/lib/tonight";
+import { nextClass } from "@/lib/tonight";
+import { dayNames as days, slugOf } from "@/lib/tutors";
+import { useMalaysiaNow } from "@/lib/use-malaysia-now";
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
 import { Mascot } from "../mascot";
 import { easeOutExpo } from "../motion";
@@ -12,36 +14,8 @@ import { subjectDot, subjectKey, subjectLang } from "../subject";
 import { FormTabs, TimetableContext } from "../timetable-grid";
 import { cx } from "../ui";
 
-/** The timetable's weekdays in the page's language; the Malay site swaps these words like any other copy. */
-const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"] as const;
-
 type Photo = { readonly src: string; readonly w: number; readonly h: number };
-const photos = new Map<string, Photo>(tuitionPage.tutors.list.map((tutor) => [tutor.name, tutor]));
-
-const browser: ClockHost = {
-  now: () => Date.now(),
-  setTimeout: (run, ms) => window.setTimeout(run, ms),
-  clearTimeout: (timer) => window.clearTimeout(timer),
-  onReturn: (run) => {
-    const shown = () => {
-      if (document.visibilityState === "visible") run();
-    };
-    // A tab brought to the front, and a page restored from the back/forward cache, which pageshow alone reports.
-    document.addEventListener("visibilitychange", shown);
-    window.addEventListener("pageshow", run);
-    return () => {
-      document.removeEventListener("visibilitychange", shown);
-      window.removeEventListener("pageshow", run);
-    };
-  },
-};
-
-/* The clock as minutes into the Malaysian week: a number, so React can compare snapshots, read on each minute. */
-const subscribe = (tick: () => void) => everyMinute(tick, browser);
-const readClock = () => {
-  const { day, minute } = malaysiaNow();
-  return day * 1440 + minute;
-};
+const photos = new Map<string, Photo>(tuitionPage.tutors.list.map((tutor) => [slugOf(tutor.name), tutor]));
 
 function wait(total: number) {
   const h = Math.floor(total / 60);
@@ -57,7 +31,7 @@ const elapsed = (slot: Slot, minute: number) => Math.round(((minute - minutes(sl
 const wash = (subject: string) => ({ backgroundColor: `color-mix(in srgb, var(--color-${subjectKey(subject)}) 16%, white)` });
 
 function Cutout({ tutor }: { tutor: string }) {
-  const photo = photos.get(tutor);
+  const photo = photos.get(slugOf(tutor));
   if (!photo) return <Mascot mood="wave" outfit="school" follow decorative className="absolute bottom-2 right-1 w-[78%]" />;
   return <Image src={photo.src} alt="" width={photo.w} height={photo.h} sizes="240px" className="absolute bottom-0 right-[4%] h-[112%] w-auto max-w-none" />;
 }
@@ -72,12 +46,11 @@ export function Tonight({ className }: { className?: string }) {
   const { weeks } = useContext(TimetableContext);
   const [form, setForm] = useState<Form>(5);
   const [picked, setPicked] = useState<number | null>(null);
-  const clock = useSyncExternalStore(subscribe, readClock, () => null);
+  const now = useMalaysiaNow();
   // With reduced motion the class only crossfades. Leaving the offsets in for MotionConfig to strip makes them jump.
   const travel = usePrefersReducedMotion() ? 0 : 1;
 
   const week = weeks[form];
-  const now = clock === null ? null : { day: Math.floor(clock / 1440), minute: clock % 1440 };
   const next = now && nextClass(week, now);
   const shown = picked === null ? next : null;
   const day = picked ?? next?.day ?? 0;

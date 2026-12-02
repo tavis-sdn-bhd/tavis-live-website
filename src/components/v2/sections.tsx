@@ -55,7 +55,7 @@ export function TutorFaces({ count, credentials, night, className }: { count?: n
           <span className="mx-auto block aspect-square w-full max-w-[7.5rem] overflow-hidden rounded-full bg-mint p-1">
             <Image src={t.src} alt={t.name} width={t.w} height={t.h} sizes="120px" className="size-full rounded-full bg-cream object-cover object-top" />
           </span>
-          {/* A name may run 8px into the gap on each side: "Cikgu Sue Dino" stays on one line in a 98px column. */}
+          {/* A name may run 8px into the gap on each side, so up to 114px of name fits one line of a 98px column. The widest, "Ms Shwaarna", is 93px. */}
           <span className={cx("-mx-2 mt-2 block text-body-sm font-extrabold leading-tight", night ? "text-on-forest" : "text-forest")}>{t.name}</span>
           <span className={cx("block text-caption font-bold", night ? "text-on-forest-muted" : "text-muted")}>
             {t.subjects.map((subject, i) => (

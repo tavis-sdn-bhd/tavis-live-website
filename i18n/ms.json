@@ -288,6 +288,7 @@
     "Our tutors.": "Tutor kami.",
     "See the tutors": "Lihat tutor",
     "All subjects": "Semua subjek",
+    "All forms": "Semua tingkatan",
     "Rewatch": "Rakaman",
     "Learn with them.": "Belajar bersama mereka.",
     "I'd like to ask about online tuition. My child is in Form ": "Saya ingin bertanya tentang tuisyen dalam talian. Anak saya di Tingkatan ",
@@ -379,10 +380,14 @@
     "Save the timetable": "Simpan jadual",
     "Ways to earn points": "Cara mengumpul Tavis Points",
     "Show tutors by subject": "Tapis tutor mengikut subjek",
-    "tutor teaches": "tutor mengajar",
-    "tutors teach": "tutor mengajar",
-    "${tutors.length} tutors, all subjects": "${tutors.length} tutor, semua subjek",
-    "${t.name}, Tavis tutor": "${t.name}, tutor Tavis",
+    "Show tutors by form": "Tapis tutor mengikut tingkatan",
+    "${shown.length} of ${tutors.length} tutors shown": "${shown.length} daripada ${tutors.length} tutor dipaparkan",
+    "${tutor.name}, Tavis tutor": "${tutor.name}, tutor Tavis",
+    "Close": "Tutup",
+    "Weekly classes": "Kelas mingguan",
+    "No classes on the timetable right now.": "Tiada kelas dalam jadual buat masa ini.",
+    "I'd like to ask about ${tutor.name}'s classes. My child is in Form ": "Saya ingin bertanya tentang kelas ${tutor.name}. Anak saya di Tingkatan ",
+    "Ask about ${tutor.name}’s classes": "Tanya tentang kelas ${tutor.name}",
     "(optional)": "(pilihan)",
     "pts": "mata",
     "/mo": "/bulan",
@@ -424,7 +429,6 @@
   "keep": [
     "${copy ? \"b\" : \"a\"}-${item.key}",
     "${p.tilt ?? 0}deg",
-    "${shown.length} ${shown.length === 1 ? \"tutor teaches\" : \"tutors teach\"} ${subject}",
     "(GA)HiTavis ${message}",
     "/ Form",
     "/ Holidays",
@@ -453,7 +457,6 @@
     "Blog",
     "Ceritera",
     "Chemistry",
-    "Cikgu Sue Dino",
     "Cilisos",
     "Citizens Journal",
     "Cuti",
@@ -586,6 +589,9 @@
   ],
   "files": {
     "lib/pages.ts": {
+      "English": "Bahasa Inggeris"
+    },
+    "lib/tutors.ts": {
       "English": "Bahasa Inggeris"
     }
   }

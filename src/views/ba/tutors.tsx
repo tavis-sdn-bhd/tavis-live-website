@@ -2,6 +2,7 @@ import { island } from "@/components/island";
 import { Image } from "@/components/image";
 import { Mascot } from "@/components/mascot";
 import { subjectDot, subjectKey } from "@/components/subject";
+import { TutorGrid } from "@/components/tutor-grid";
 import { cx } from "@/components/ui";
 import { BurstStage, type Piece } from "@/components/v2/art";
 import { SplitHero } from "@/components/v2/hero";
@@ -9,7 +10,6 @@ import { ClosingCta } from "@/components/v2/sections";
 import { Button, Centered, Section } from "@/components/v2/ui";
 import { links } from "@/lib/content";
 import { tuitionPage, tutorsPage as page } from "@/lib/pages";
-import { TutorGrid } from "./tutor-grid";
 
 
 /* Seven faces round Tavi, each in a ring of the tutor's subject colour. */
