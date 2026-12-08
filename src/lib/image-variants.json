@@ -227,6 +227,14 @@
     ],
     "full": 461
   },
+  "/assets/tutor-daniel.webp": {
+    "base": "/variants/tutor-daniel.40ccf946",
+    "widths": [
+      256,
+      384
+    ],
+    "full": 468
+  },
   "/assets/tutor-farid.webp": {
     "base": "/variants/tutor-farid.26d34f9e",
     "widths": [

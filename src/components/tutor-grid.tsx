@@ -1,10 +1,10 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { formRange } from "@/lib/content";
 import { forms, tutorsPage, type Form } from "@/lib/pages";
-import { roster, subjectsOn, teaches } from "@/lib/tutors";
+import { roster, subjectName, subjectsOn, teaches } from "@/lib/tutors";
 import { useMalaysiaNow } from "@/lib/use-malaysia-now";
 import { setQuery, useQuery } from "@/lib/use-query";
 import { easeOutExpo } from "./motion";
@@ -20,6 +20,17 @@ const off = "border-line text-muted hover:border-line-strong hover:text-forest";
 const chipRow = "mx-auto flex max-w-[60rem] gap-2 max-sm:-mx-4 max-sm:overflow-x-auto max-sm:overscroll-x-contain max-sm:px-4 max-sm:pb-2 max-sm:[scrollbar-width:none] sm:flex-wrap sm:justify-center";
 
 const formIn = (value: string | null | undefined) => forms.find((f) => String(f) === value) ?? null;
+
+/** Where the visitor had scrolled, kept on this history entry, so it comes back with Back and never on a fresh visit. */
+function saveScroll() {
+  window.history.replaceState({ ...window.history.state, tutorsScroll: Math.round(window.scrollY) }, "");
+}
+function savedScroll(): number {
+  const state: unknown = window.history.state;
+  const y = typeof state === "object" && state !== null && "tutorsScroll" in state ? state.tutorsScroll : null;
+  return typeof y === "number" ? y : 0;
+}
+let scrollRestored = false;
 
 /**
  * Every tutor as a card, from their profile and the timetable: choose a form to see who teaches it and when, then a
@@ -38,9 +49,27 @@ export function TutorGrid() {
 
   const form = formIn(query?.get("form"));
   const subjects = subjectsOn(tutors, timetable, form);
-  const asked = query?.get("subject") ?? null;
+  // A link shared from the other language names the subject in that language's spelling.
+  const raw = query?.get("subject");
+  const asked = raw ? subjectName(raw) : null;
   const subject = asked !== null && subjects.includes(asked) ? asked : null;
   const shown = tutors.filter((t) => teaches(t, { form, subject }));
+
+  // Back to a filtered list without the back/forward cache reloads the page, and the browser restores the scroll
+  // against the static HTML's full list before the filter shortens it. The position is saved on leaving and put back
+  // once the filtered grid is drawn, once per page load.
+  const hydrated = query !== null;
+  useLayoutEffect(() => {
+    if (!hydrated) return;
+    if (!scrollRestored) {
+      const y = savedScroll();
+      // Instant: the page scrolls smoothly by default, which would glide down from the top.
+      if (y > 0) window.scrollTo({ top: y, behavior: "instant" });
+    }
+    scrollRestored = true;
+    window.addEventListener("pagehide", saveScroll);
+    return () => window.removeEventListener("pagehide", saveScroll);
+  }, [hydrated]);
 
   // On phones the chip rows swipe, so a chosen chip, from a shared link or Back, is brought into its row's view.
   const rows = useRef<HTMLDivElement>(null);

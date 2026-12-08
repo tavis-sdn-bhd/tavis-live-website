@@ -34,15 +34,14 @@ export type Filter = { readonly form: Form | null; readonly subject: string | nu
  * English "Bahasa Inggeris" while the CMS timetable says "English". The Malay site translates the value, not the keys.
  */
 const spellings: Record<string, string> = { English: "English", "Bahasa Inggeris": "English" };
-const subjectName = (name: string) => spellings[name] ?? name;
+export const subjectName = (name: string) => spellings[name] ?? name;
 
-/** A name as the timetable and the profiles can both spell it: "Ms. Suhada" and " ms suhada" are one tutor. */
-const key = (name: string) => name.replace(/\./g, "").trim().replace(/\s+/g, " ").toLowerCase();
 
-/** "https://www.youtube.com/watch?v=qvSalB3BdF4" or "https://youtu.be/qvSalB3BdF4" → "qvSalB3BdF4". */
+/** A YouTube link's video id, from a watch, youtu.be, embed or Shorts link: "https://youtu.be/qvSalB3BdF4" → "qvSalB3BdF4". */
 function youtubeId(link: string) {
   const url = new URL(link);
-  const id = url.hostname === "youtu.be" ? url.pathname.slice(1) : url.searchParams.get("v");
+  const path = /^\/(?:embed|shorts)\/([\w-]+)/.exec(url.pathname)?.[1];
+  const id = url.hostname === "youtu.be" ? url.pathname.slice(1) : (path ?? url.searchParams.get("v"));
   if (!id) throw new Error(`Not a YouTube video link: ${link}`);
   return id;
 }
@@ -50,8 +49,16 @@ function youtubeId(link: string) {
 /** Where a tutor's own page is. */
 export const tutorHref = (tutor: Pick<RosterTutor, "slug">) => "/tutors/" + tutor.slug;
 
-/** "Ms Suhada" → "ms-suhada", as tavis.live's profile links have it. */
-export const slugOf = (name: string) => key(name).replace(/[^a-z0-9]+/g, "-");
+/**
+ * "Ms Suhada" → "ms-suhada", as tavis.live's profile links have it. It is also how the timetable's free-text names
+ * meet the profiles: "Ms. Suhada" and " ms suhada" are one tutor. A name with no letter or digit slugs to "".
+ */
+export const slugOf = (name: string) =>
+  name
+    .replace(/\./g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
 
 function unique<T>(items: readonly T[]): T[] {
   return [...new Set(items)];
@@ -65,15 +72,17 @@ export function roster(timetable: Timetable, profiles: readonly Tutor[] = tuitio
   for (const form of forms) {
     timetable.weeks[form].forEach((day, i) => {
       for (const slot of day) {
-        const lessons = taught.get(key(slot.tutor)) ?? [];
-        taught.set(key(slot.tutor), [...lessons, { form, day: i, slot: { ...slot, subject: subjectName(slot.subject) } }]);
+        // A class whose tutor field has no name in it ("-", "?") stays on the timetable but gives no one a page.
+        const slug = slugOf(slot.tutor);
+        if (!slug) continue;
+        taught.set(slug, [...(taught.get(slug) ?? []), { form, day: i, slot: { ...slot, subject: subjectName(slot.subject) } }]);
       }
     });
   }
   for (const lessons of taught.values()) lessons.sort(inWeekOrder);
 
   const profiled = profiles.map((profile): RosterTutor => {
-    const lessons = taught.get(key(profile.name)) ?? [];
+    const lessons = taught.get(slugOf(profile.name)) ?? [];
     const [first, ...rest] = unique([...profile.subjects, ...lessons.map((l) => l.slot.subject)].map(subjectName));
     return {
       name: profile.name,
@@ -87,12 +96,12 @@ export function roster(timetable: Timetable, profiles: readonly Tutor[] = tuitio
     };
   });
 
-  const known = new Set(profiles.map((p) => key(p.name)));
-  const unprofiled = [...taught].flatMap(([name, lessons]): RosterTutor[] => {
+  const known = new Set(profiles.map((p) => slugOf(p.name)));
+  const unprofiled = [...taught].flatMap(([slug, lessons]): RosterTutor[] => {
     const [lead] = lessons;
-    if (known.has(name) || !lead) return [];
+    if (known.has(slug) || !lead) return [];
     const [first, ...rest] = unique(lessons.map((l) => l.slot.subject));
-    return [{ name: lead.slot.tutor, slug: slugOf(lead.slot.tutor), subjects: [first ?? lead.slot.subject, ...rest], portrait: null, lessons }];
+    return [{ name: lead.slot.tutor.trim(), slug, subjects: [first ?? lead.slot.subject, ...rest], portrait: null, lessons }];
   });
 
   return [...profiled, ...unprofiled];
