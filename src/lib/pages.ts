@@ -167,7 +167,6 @@ export type Tutor = {
 
 const tutors: readonly Tutor[] = [
   { name: "Ms Suhada", subjects: ["Sains", "Biologi", "Kimia"], credential: "Writes KSSM science modules", intro: "Cikgu Sue Dino, a graduate in Forensics and Chemistry, brings more than 6 years of valuable experience in teaching Sains, Kimia, & Biologi. She has also played an active role in writing and editing KSSM-based science modules for some of the top publishing companies in Malaysia. More than a subject tutor, Ms. Suhada also serves as the Academic & Tutor Coordinator at Tavis Online Tuition Centre.", video: "https://www.youtube.com/watch?v=qvSalB3BdF4", src: "/assets/tutor-sue-dino.webp", w: 520, h: 800 },
-  { name: "Sir Kamal", subjects: ["Sejarah"], credential: dotted("Sejarah examiner", "25 years"), intro: "With 25 years of teaching experience, Sir Kamal is a highly respected Sejarah specialist. He has earned multiple prestigious awards, including Anugerah Tokoh Akademik and Anugerah Perkhidmatan Cemerlang, and serves as a Top Tutor for ASTRO and TV Okey. His extensive contributions as a Sejarah examiner, curriculum panelist, and seminar speaker nationwide reflect his unmatched expertise in guiding students to excellence in history.", src: "/assets/tutor-kamal.webp", w: 399, h: 800 },
   { name: "Sir Azri", subjects: ["Matematik", "Perniagaan"], credential: "Tutoring since 2009", intro: "Sir Azri, an experienced and creative bilingual business subject tutor, is dedicated to teaching Matematik, Matematik Tambahan, Prinsip Perakaunan, and Ekonomi Asas, through both traditional and modern approaches. He has over 10 years of teaching experience, starting tutoring in 2009, and has actively participated in educational programs and seminars.", video: "https://www.youtube.com/watch?v=UH-DGrz2Oa4", src: "/assets/tutor-azri.webp", w: 461, h: 800 },
   { name: "Sir Syamim", subjects: ["Bahasa Melayu"], credential: "First-class honours, Malay", intro: "Sir Syamim, an experienced Malay language tutor, graduated with First-Class Honors in Malay Language. His educational journey includes a Postgraduate Programme in Education from the University of Malaya. With a strong commitment to education, he has been effectively guiding students from Year\u00a06 to Form\u00a05, excelling in module preparation and lesson planning since 2018.", video: "https://www.youtube.com/watch?v=uHD8-V4Tm3I", src: "/assets/tutor-syamim.webp", w: 439, h: 800 },
   { name: "Ms Mira", subjects: ["English"], credential: dotted("First-class TESL", "7 years"), intro: "Ms. Mira, holds a First Class Bachelor of Education (Hons) in Teaching English as a Second Language (TESL), and an impressive 7 years of teaching experience to school students. In addition to teaching, she has been actively engaged in evaluating, editing, and publishing content to well-known publishers in Malaysia.", video: "https://www.youtube.com/watch?v=N0LvXMzcpW8", src: "/assets/tutor-mira.webp", w: 484, h: 800 },
@@ -180,6 +179,7 @@ const tutors: readonly Tutor[] = [
   { name: "Sir Shahiran", subjects: ["Sejarah"], src: "/assets/tutor-shahiran.webp", w: 469, h: 800 },
   { name: "Ms Shamema", subjects: ["Prinsip Perakaunan"], src: "/assets/tutor-shamema.webp", w: 415, h: 800 },
   { name: "Ms Fatehah", subjects: ["Sains"], src: "/assets/tutor-fatehah.webp", w: 381, h: 800 },
+  { name: "Sir Daniel", subjects: ["English"], src: "/assets/tutor-daniel.webp", w: 468, h: 800 },
 ];
 
 export const tuitionPage = {
@@ -300,7 +300,8 @@ export type LinkedOutlet = Extract<Outlet, { href: string }>;
 export const pressHighlights = ["The Star", "New Straits Times", "Malaysiakini", "Vulcan Post", "Focus Malaysia", "Cilisos"] as const satisfies readonly LinkedOutlet["name"][];
 
 /* ───────────────────── 2027 timetable (from tavis-timetable-2027.png) ─────────────────────
-   Transcribed cell by cell. Tutor names follow their tavis.live profiles; the printed PNG spells Sir Izaat as "Izzat". */
+   Transcribed cell by cell. Tutor names follow their tavis.live profiles; the printed PNG spells Sir Izaat as "Izzat".
+   Since then Sir Shahiran has taken Form 5 Sejarah on Monday from Sir Kamal, whom Tavis asked to take off the site (December 2026). */
 
 export type Slot = { readonly subject: string; readonly tutor: string; readonly start: string; readonly end: string };
 type Week = readonly [readonly Slot[], readonly Slot[], readonly Slot[], readonly Slot[], readonly Slot[]];
@@ -350,7 +351,7 @@ export const timetable2027 = {
       [s("Prinsip Perakaunan", "Ms Shamema", "6.00pm", "7.00pm"), s("Kimia", "Ms Suhada", "8.15pm", "9.15pm")],
     ],
     5: [
-      [s("Biologi", "Ms Suhada", "8.15pm", "9.15pm"), s("Sejarah", "Sir Kamal", "6.00pm", "7.00pm")],
+      [s("Biologi", "Ms Suhada", "8.15pm", "9.15pm"), s("Sejarah", "Sir Shahiran", "6.00pm", "7.00pm")],
       [s("Matematik Tambahan", "Sir Izaat", "6.00pm", "7.00pm"), s("English", "Ms Mira", "8.15pm", "9.15pm")],
       [s("Prinsip Perakaunan", "Sir Farid", "6.00pm", "7.00pm"), s("Matematik", "Sir Azri", "8.15pm", "9.15pm")],
       [

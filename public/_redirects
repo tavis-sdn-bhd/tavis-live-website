@@ -11,6 +11,11 @@
 # Each tavis.live tutor profile lands on the same tutor's page, as the slugs are unchanged. One placeholder rule: listed
 # before a /tutor-profile/* catch-all, per-slug static lines still lost to it on Cloudflare (December 2026).
 /tutor-profile/:slug  /tutors/:slug  301
+
+# Tutors taken off the site: their page goes to the list. Old tavis.live profiles reach these through the rule above.
+/tutors/sir-kamal  /tutors  301
+/ms/tutors/sir-kamal  /ms/tutors  301
+
 /pricing/*  /online-tuition#pricing  301
 /product/*  /online-tuition#pricing  301
 /checkout  /online-tuition#pricing  301
