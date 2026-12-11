@@ -6,6 +6,9 @@ const organization = {
   "@id": `${siteUrl}/#organization`,
   name: siteName,
   legalName: company.legalName,
+  description: "A learning app for Form 1–5 students in Malaysia, with free SPM revision questions and Learning Cards, live online tuition, and real rewards for learning.",
+  // What the site sells, in the words its pages use, so search and agents pair the brand with its products.
+  knowsAbout: ["SPM revision", "Online tuition"],
   url: siteUrl,
   logo: `${siteUrl}/icon.png`,
   email: links.emailLabel,

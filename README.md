@@ -15,7 +15,7 @@ Built by [Cynco](https://cynco.io). The repository moves to Tavis at handover.
 
 Design BA is ported from the proposal site and served at `/`. The old `/ba` addresses redirect there, and so do tavis.live's old addresses (`public/_redirects`).
 
-BA's pages, the blog, `/get` and the 404 page are pre-rendered (`export const prerender = true`): built once at deploy and served as static files, so they never wake the Worker and cost no CPU. They only change with a deploy. The Worker handles only what has to be live: EmDash's admin and API, the media library's files, and the contact form's submissions. On Workers' free plan a Worker request may use 10 ms of CPU and EmDash's start-up alone takes more, so those routes can fail there with Cloudflare's error 1102; the paid plan lifts the limit. The blog was rendered by the Worker until its posts began failing that way.
+BA's pages, the blog, `/get` and the 404 page are pre-rendered (`export const prerender = true`): built once at deploy and served as static files, so they never wake the Worker and cost no CPU. They only change with a deploy. The home page is the one exception: it reaches the Worker first so an agent can ask for its Markdown (Agents, below). The Worker answers it from the static files without starting EmDash, so it costs a request on the plan's daily allowance but almost no CPU. The Worker handles only what has to be live: EmDash's admin and API, the media library's files, and the contact form's submissions. On Workers' free plan a Worker request may use 10 ms of CPU and EmDash's start-up alone takes more, so those routes can fail there with Cloudflare's error 1102; the paid plan lifts the limit. The blog was rendered by the Worker until its posts began failing that way.
 
 `/get` is the footer QR code's target. Phones are redirected to their app store, and other devices see the store badges.
 
@@ -206,6 +206,19 @@ pnpm run deploy
 ```
 
 The adapter also binds `SESSION` (KV) and `IMAGES` (Cloudflare Images); `cf deploy --prebuilt --dry-run` lists every binding the Worker will get. The deploy attaches `www.tavis.live` and `tavis.live` (`domains` in `cloudflare.config.ts`); the `tavis.live` zone is in the same account, with every other record DNS only. `workersDev: true` keeps the `*.workers.dev` address, which a deploy turns off when the config leaves it out.
+
+## Agents
+
+What an AI agent can read, besides the pages themselves:
+
+- **Each page as Markdown.** `pnpm build` ends with `scripts/agents/markdown.ts`, which writes each built page's `<main>` as Markdown beside it, with its title, description and address as front matter: `/about.md`, `/ms/rewards.md`, `/index.md` for the home page. `/get` and the 404 page have none. `public/_headers` serves them as `text/markdown` and keeps them out of search results.
+- **Content negotiation on the home page.** `cloudflare.config.ts` sends `/` to the Worker before the static files (`runWorkerFirst`). `src/worker.ts` answers a request whose `Accept` header asks for `text/markdown` with `/index.md`, and anything else, a browser included, with the page. Both carry `Vary: Accept`. Other pages stay static files, so they answer only with HTML; their Markdown is at their `.md` address. Cloudflare's own Markdown for Agents would convert every page, but needs the zone on the Pro plan or above.
+- **A Markdown 404.** A missing page asked for `text/markdown` gets a short Markdown page linking to `/llms.txt` and the sitemap, still with status 404.
+- **`/llms.txt`** (`src/pages/llms.txt.ts`), in the llmstxt.org format: what Tavis is, when an agent should send someone here, and every page, tutor and post as Markdown, from the same data as the pages.
+- **Structured data.** The Organization in `src/components/structured-data.tsx` has a description and `knowsAbout`, the products in the pages' own words.
+- **`/contact`**, and `/privacy` and `/terms`, which redirect to the app's legal pages.
+
+`pnpm test` runs the unit tests for the `Accept` header parsing and the Markdown conversion. `pnpm site:check` checks all of the above on a running site.
 
 ## Monitoring
 

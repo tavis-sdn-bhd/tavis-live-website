@@ -3,6 +3,7 @@ import { defineMiddleware } from "astro:middleware";
 import { type EnquiryError, enquiryErrors, tooManyMessages } from "@/lib/enquiry";
 // The Malay site's copy of the same module (scripts/i18n/generate.ts), so the Malay comes from i18n/ms.json.
 import { tooManyMessages as tooManyMessagesMalay } from "@/ms/lib/enquiry";
+import { secured } from "@/edge/security";
 
 /** The forms plugin's public endpoint, which the contact form posts to. */
 const submitPath = "/_emdash/api/plugins/emdash-forms/submit";
@@ -14,16 +15,6 @@ const contactFormId = "contact";
 /** The most a contact form submission can weigh. Its fields' limits come to about 2,600 characters; the plugin itself
     would decode file uploads of up to 10 MB before checking the form has a file field. */
 const maxBodyBytes = 16 * 1024;
-
-/** What public/_headers gives static files, for the responses the Worker renders. */
-const securityHeaders = {
-  "X-Content-Type-Options": "nosniff",
-  "Referrer-Policy": "strict-origin-when-cross-origin",
-  // No includeSubDomains: other tavis.live hosts (mail, partnerships, the app's betas) still answer over plain HTTP.
-  "Strict-Transport-Security": "max-age=31536000",
-  "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
-  "Content-Security-Policy": "frame-ancestors 'self'",
-};
 
 const unreadable: EnquiryError[] = [{ field: "", message: "That message couldn\u2019t be read." }];
 
@@ -61,16 +52,6 @@ async function guardSubmission(request: Request): Promise<Response | null> {
   if (!isRecord(body) || !isRecord(body.data) || body.formId !== contactFormId) return rejected(400, unreadable);
   const errors = enquiryErrors(body.data);
   return errors.length ? rejected(400, errors) : null;
-}
-
-/** A copy of the response with the security headers. EmDash's own CSP, on
-    the admin and its API, is kept. A copy because a redirect
-    or a fetched response has immutable headers. A WebSocket upgrade (co-editing) passes as it is. */
-function secured(response: Response): Response {
-  if (response.status === 101) return response;
-  const copy = new Response(response.body, response);
-  for (const [name, value] of Object.entries(securityHeaders)) if (!copy.headers.has(name)) copy.headers.set(name, value);
-  return copy;
 }
 
 /** Whether a path reaches the submit endpoint. EmDash's router also answers it with trailing slashes, which must not

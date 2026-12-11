@@ -17,6 +17,11 @@
 /assets/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
+# Each page as Markdown for agents (scripts/agents/markdown.ts). Search results should be the HTML page.
+/*.md
+  Content-Type: text/markdown; charset=utf-8
+  X-Robots-Tag: noindex
+
 # scripts/og-cards.tsx keeps each page's card at a stable name: a day fresh, then stale while revalidating.
 /og/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800

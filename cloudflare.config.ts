@@ -14,6 +14,11 @@ export default defineConfig({
 		observability: {
 			enabled: true,
 		},
+		// The home page alone reaches the Worker before its static file, so an agent asking for Markdown gets it
+		// (src/worker.ts). Every other page stays a static file that costs no Worker request.
+		assets: {
+			runWorkerFirst: ["/"],
+		},
 		compatibilityDate: "2026-11-18",
 		compatibilityFlags: [
 			"nodejs_compat",

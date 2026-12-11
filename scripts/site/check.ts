@@ -11,6 +11,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { siteUrl } from "../../src/lib/site.ts";
+import { markdownPath } from "../../src/edge/markdown.ts";
 import { decode } from "../html.ts";
 
 const root = path.resolve(import.meta.dirname, "../..");
@@ -385,6 +386,68 @@ async function checkCrawlers() {
   }
 }
 
+/* ── Agents ───────────────────────────────────────────────────────────────
+   What an AI agent reads: the home page and a missing page as Markdown when it asks for that (src/worker.ts), each
+   page's Markdown beside it (scripts/agents/markdown.ts), /llms.txt, and the organization's structured data. */
+
+const chrome = "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8";
+
+async function ask(pathname: string, accept: string, method = "GET") {
+  const response = await fetch(new URL(pathname, base), { method, headers: { accept, "user-agent": browser }, signal: AbortSignal.timeout(30_000) });
+  return { status: response.status, type: response.headers.get("content-type") ?? "", vary: (response.headers.get("vary") ?? "").toLowerCase(), body: await response.text() };
+}
+
+async function checkAgents() {
+  const where = "agents";
+  const markdownHome = await ask("/", "text/markdown");
+  if (markdownHome.status !== 200 || !markdownHome.type.startsWith("text/markdown") || !markdownHome.body.startsWith("---\n") || !/^# /m.test(markdownHome.body))
+    report("fail", `/ asked for Markdown: HTTP ${markdownHome.status} ${markdownHome.type}, ${markdownHome.body.length} bytes`, where);
+  if (!markdownHome.vary.includes("accept")) report("fail", "/ as Markdown has no Vary: Accept", where);
+  for (const accept of ["text/html", chrome, "*/*"]) {
+    const html = await ask("/", accept);
+    if (html.status !== 200 || !html.type.startsWith("text/html") || !html.body.includes("<h1")) report("fail", `/ asked for ${accept}: HTTP ${html.status} ${html.type}`, where);
+    if (!html.vary.includes("accept")) report("fail", `/ asked for ${accept} has no Vary: Accept`, where);
+  }
+  const tied = await ask("/", "text/markdown, text/html, */*");
+  if (!tied.type.startsWith("text/markdown")) report("fail", `/ asked for Markdown and HTML at equal weight: ${tied.type}`, where);
+  const neither = await ask("/", "application/pdf");
+  if (neither.status !== 406 || !neither.body.includes("text/markdown") || !neither.vary.includes("accept")) report("fail", `/ asked for only PDF: HTTP ${neither.status}, not 406`, where);
+  const head = await ask("/", "text/markdown", "HEAD");
+  if (head.status !== 200 || !head.type.startsWith("text/markdown") || head.body) report("fail", `HEAD / for Markdown: HTTP ${head.status} ${head.type}, ${head.body.length} bytes`, where);
+
+  for (const pathname of ["/no-such-page", "/ms/no-such-page"]) {
+    const missing = await ask(pathname, "text/markdown");
+    if (missing.status !== 404 || !missing.type.startsWith("text/markdown") || missing.body.length < 20 || !missing.body.includes("/llms.txt"))
+      report("fail", `${pathname} asked for Markdown: HTTP ${missing.status} ${missing.type}, ${missing.body.length} bytes`, where);
+    const page = await ask(pathname, chrome);
+    if (page.status !== 404 || !page.type.startsWith("text/html")) report("fail", `${pathname} asked for HTML: HTTP ${page.status} ${page.type}`, where);
+  }
+
+  const llms = await get("/llms.txt");
+  const text = llms.body.toString("utf8");
+  if (llms.status !== 200 || !text.startsWith("# Tavis\n\n> ") || !text.includes("\n## When to use Tavis\n")) report("fail", `/llms.txt: ${answer(llms)}, ${text.length} bytes`, where);
+  const named = [...text.matchAll(/\]\((https:\/\/[^)\s]+\.md)\)/g)].map((match) => onBase(new URL(match[1])));
+  // Every page found has Markdown, whether or not /llms.txt names it. /get only forwards phones to their store.
+  const twins = [...new Set([...named, ...[...pages.keys()].filter((pathname) => pathname !== "/get").map((pathname) => new URL(markdownPath(pathname), base))].map((url) => url.href))].map((href) => new URL(href));
+  await Promise.all(
+    twins.map(async (url) => {
+      const twin = await get(url);
+      if (twin.status !== 200 || !twin.type.startsWith("text/markdown")) report("fail", `${show(url)}: ${answer(twin)} ${twin.type}`, where);
+      else if (!/noindex/.test(twin.headers.get("x-robots-tag") ?? "")) report("fail", `${show(url)} is not kept out of search`, where);
+    }),
+  );
+
+  const home = pages.get("/") ?? "";
+  const graph = home.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1] ?? "{}";
+  const organization = (JSON.parse(graph)["@graph"] ?? []).find((node: { "@type"?: string }) => node["@type"] === "Organization");
+  if (!organization?.description || !organization?.knowsAbout?.length) report("fail", "the Organization has no description or knowsAbout", where);
+
+  const contact = pages.get("/contact") ?? "";
+  const words = decode(contact.match(/<main[\s\S]*?<\/main>/)?.[0].replace(/<(script|style|svg)\b[\s\S]*?<\/\1>/g, "").replace(/<[^>]+>/g, " ") ?? "").replace(/\s+/g, " ");
+  if (words.length < 500) report("fail", `/contact has ${words.length} characters of text, under 500`, where);
+  return named.length;
+}
+
 /* ── Run ──────────────────────────────────────────────────────────────── */
 
 const sitemapNames = ["/sitemap.xml", "/sitemap-pages.xml"];
@@ -400,13 +463,14 @@ await checkRobots(sitemapNames);
 const rules = await checkRedirects();
 await checkNotFound();
 await checkCrawlers();
+const markdownPages = await checkAgents();
 
 const all = [...refs.values()];
 const count = (test: (ref: Ref) => boolean) => all.filter(test).length;
 const imageBytes = [...shareImages.values()];
 const kB = (bytes: number) => `${Math.round(bytes / 1000)} kB`;
 console.log(`${base.origin}\n`);
-console.log(`${pages.size} pages, ${listed.size} addresses in the sitemaps, ${rules} redirect rules.`);
+console.log(`${pages.size} pages, ${listed.size} addresses in the sitemaps, ${rules} redirect rules, ${markdownPages} pages as Markdown in /llms.txt.`);
 console.log(`${count((ref) => isOurs(ref.url) && ref.use === "link")} links on the site, ${count((ref) => isOurs(ref.url) && ref.use !== "link")} files, ${count((ref) => !isOurs(ref.url))} outside addresses.`);
 if (imageBytes.length) console.log(`${imageBytes.length} share images: ${kB(Math.min(...imageBytes))} to ${kB(Math.max(...imageBytes))}, ${imageBytes.filter((bytes) => bytes > shareImageLimit).length} over ${kB(shareImageLimit)}.`);
 
