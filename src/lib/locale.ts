@@ -10,7 +10,7 @@ export const localePrefix: Record<Locale, string> = { en: "", ms: "/ms" };
 
 /** The pages with a Malay twin, which scripts/i18n/generate.ts writes under src/pages/ms. Every other path is
     English-only: the blog, /get (which sends phones to their store) and the 404. */
-export const twinned = ["/", "/question-universe", "/rewards", "/online-tuition", "/tutors", "/parents", "/about"] as const;
+export const twinned = ["/", "/question-universe", "/rewards", "/online-tuition", "/tutors", "/parents", "/about", "/contact"] as const;
 
 /** Sections whose every page has a Malay twin: each tutor's page under /tutors. scripts/i18n/generate.ts writes their
     route files' twins, which it names in `twinnedRoutes`. */

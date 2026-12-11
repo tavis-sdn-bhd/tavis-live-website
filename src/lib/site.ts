@@ -56,6 +56,14 @@ const pages = {
     description:
       "How Tavis grew from 2022 to 2026, meet co-founder Dr Nurul Suhada Mazalan, and see where Tavis has been featured in the Malaysian press.",
   },
+  // Every way to reach Tavis, at the address people and agents try first. Outside every design, so not a nav item:
+  // the footer has the same on every page.
+  "/contact": {
+    label: "Contact",
+    title: "Contact Tavis — WhatsApp, email and office",
+    description: "Reach Tavis on WhatsApp or by email, write to us from the site, or find our office at Menara IGB, Mid Valley City, Kuala Lumpur.",
+    designs: [],
+  },
   // The download QR code's target, outside every design: phones go to their store, anything else sees the badges.
   "/get": {
     label: "Get the app",

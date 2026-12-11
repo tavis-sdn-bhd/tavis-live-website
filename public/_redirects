@@ -29,6 +29,11 @@
 /update-password  https://app.tavis.live/  301
 /access-denied  https://app.tavis.live/  301
 
+# The usual addresses for the legal pages, which the app hosts (links.privacy and links.terms in src/lib/content.ts).
+# 302 while Tavis decides whether this site should carry its own copies.
+/privacy  https://app.tavis.live/privacy-policy  302
+/terms  https://app.tavis.live/terms-conditions  302
+
 # Pages the new site has no counterpart for. Temporary until Tavis says whether they still run.
 /ged  /  302
 /language-class  /  302
