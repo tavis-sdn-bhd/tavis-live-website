@@ -65,7 +65,8 @@ const untranslated = [
   "lib/timetable-dates.ts",
 ];
 /** src paths the Malay site doesn't get its own copy of. Pages are written separately, below. */
-const notMirrored = ["ms/", "pages/", "styles/", "edge/", "middleware.ts", "worker.ts", "live.config.ts"];
+// og/versions.json hashes both languages' cards; written after this script runs, a Malay copy would go stale.
+const notMirrored = ["ms/", "pages/", "styles/", "edge/", "middleware.ts", "worker.ts", "live.config.ts", "og/versions.json"];
 /** The route files behind `twinnedUnder` in lib/locale.ts: one page each, a twin for every page they build. */
 const twinnedRoutes = ["tutors/[slug].astro"];
 /** The pages with a Malay twin, by file under src/pages, from the list the site's links use. */

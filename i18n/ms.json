@@ -614,6 +614,7 @@
     "Bahasa Inggeris",
     "autoplay; encrypted-media; picture-in-picture; fullscreen",
     "Not a YouTube video link: ${link}",
+    "No version for ${file} in src/og/versions.json: run pnpm og",
     " — Tavis"
   ],
   "files": {

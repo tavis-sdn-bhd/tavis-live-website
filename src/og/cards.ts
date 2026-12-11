@@ -4,6 +4,7 @@ import type { PagePath } from "@/lib/site";
 import { type Locale, locale } from "@/lib/locale";
 import type { Mood } from "@/components/mascot";
 import type { Outfit } from "@/components/mascot-outfits";
+import ogVersions from "@/og/versions.json";
 
 /** The button every card shows: the site's own "Get Tavis free", in the card's language. */
 export const ogCta: string = hero.cta;
@@ -47,6 +48,20 @@ export const ogSlug = (path: PagePath) => (path === "/" ? "home" : path.slice(1)
 
 /** Where a page's card is served, from the site root. */
 export const ogImagePath = (path: PagePath) => `/og/${ogFolder[locale]}/${ogSlug(path)}.png`;
+
+/** Each card's served path to a hash of its bytes, written by scripts/og-cards.tsx. Both languages read this one file. */
+const versions: Record<string, string | undefined> = ogVersions;
+
+/**
+ * The card's URL for a page's tags. It names the card's bytes, so a changed card gets a new URL: WhatsApp, Facebook
+ * and X cache a preview by its image URL and would otherwise keep showing the old card.
+ */
+export const ogImageUrl = (path: PagePath) => {
+  const file = ogImagePath(path);
+  const version = versions[file];
+  if (!version) throw new Error(`No version for ${file} in src/og/versions.json: run pnpm og`);
+  return `${file}?v=${version}`;
+};
 
 /** Each language's cards, in public/og. English kept the folder it had when designs were named by letter. */
 const ogFolder: Record<Locale, string> = { en: "ba", ms: "ms" };

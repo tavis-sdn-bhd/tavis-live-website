@@ -6,7 +6,7 @@ import "@fontsource-variable/figtree/wght-italic.css";
 import "@/styles/globals.css";
 import { StructuredData } from "@/components/structured-data";
 import { links } from "@/lib/content";
-import { ogAlt, ogImagePath, ogSize } from "@/og/cards";
+import { ogAlt, ogImageUrl, ogSize } from "@/og/cards";
 import { type PagePath, pageMeta, siteName, siteUrl } from "@/lib/site";
 import { hasTwin, htmlLang, locale, ogLocale, pathIn } from "@/lib/locale";
 import { BaChat, BaFooter, BaHeader, BaScrollCue } from "@/views/ba/chrome";
@@ -30,7 +30,7 @@ const page: PagePath = Astro.props.path ?? "/";
 const own = Astro.props.meta;
 const { title, description } = own ?? (Astro.props.notFound ? { title: "Page not found — Tavis", description: pageMeta("/").description } : pageMeta(page));
 // From the request, so a preview on workers.dev links its own cards.
-const ogImage = new URL(own?.image?.url ?? ogImagePath(page), Astro.url).href;
+const ogImage = new URL(own?.image?.url ?? ogImageUrl(page), Astro.url).href;
 const ogImageMeta = own?.image ?? { ...ogSize, alt: ogAlt(page), type: "image/png" };
 const appStoreId = "1580342756";
 const androidPackage = "com.tavis.tavisapp.v26";
