@@ -46,6 +46,7 @@
     "@astrojs/check": "0.9.12",
     "@cloudflare/vite-plugin": "2.0.0-rc.2",
     "@cloudflare/workers-types": "5.20261118.1",
+    "@pdf-lib/fontkit": "1.1.1",
     "@resvg/resvg-js": "2.6.2",
     "@tailwindcss/vite": "4.3.5",
     "@types/react": "19.3.0",

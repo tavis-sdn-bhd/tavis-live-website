@@ -6,6 +6,7 @@ import satori from "satori";
 import sharp from "sharp";
 import { Mascot } from "@/components/mascot";
 import { type OgCard, type OgVisual, ogSize, plain } from "@/og/cards";
+import { fitHeadline, measurer } from "./fit";
 
 /*
  * Renders a page's Open Graph card in design BA's look: Figtree Black, a green accent line, art on a soft sky disc, and
@@ -99,24 +100,24 @@ async function art(visual: OgVisual) {
       );
     }
     case "cutout": {
-      const { src, width, height } = await asset(visual.asset, 580);
-      return <img src={src} width={width} height={height} style={{ position: "absolute", right: 40, bottom: 0 }} />;
+      // Starts at x 650, clear of the footer, whose Malay button runs past the headline column.
+      const { src, width, height } = await asset(visual.asset, 520);
+      return <img src={src} width={width} height={height} style={{ position: "absolute", right: 30, bottom: 0 }} />;
     }
   }
 }
 
-const column = 560;
-
-/** Figtree Black runs about 0.56em per character: the longest line fills the column, between 54 and 92px. */
-function headlineSize(lines: readonly string[]) {
-  const longest = Math.max(...lines.map((line) => line.length));
-  return Math.max(54, Math.min(92, Math.floor(column / (longest * 0.56))));
-}
+/** The headline column ends 10px short of the disc, so no line reaches the art. */
+const column = 520;
+const leading = 1.02;
+const tracking = -1.5;
+/** The card's height less its padding, the logo, the button and the gaps between them. */
+const room = ogSize.height - 2 * 70 - 56 - 60 - 2 * 24;
+const measure = readFile(join(fontDir, "figtree-latin-900-normal.woff")).then((font) => measurer(font, tracking));
 
 export async function renderOgCard({ title, accent, visual }: OgCard, cta: string): Promise<Buffer> {
-  const lines = title.map(plain);
-  const accentLine = accent ? plain(accent) : undefined;
-  const fontSize = headlineSize(accentLine ? [...lines, accentLine] : lines);
+  const paragraphs = [...title.map((text) => ({ text, accent: false })), ...(accent ? [{ text: accent, accent: true }] : [])];
+  const { size, rows } = fitHeadline(paragraphs, { column, room, leading, measure: await measure });
   const logo = await readFile(join(process.cwd(), "public/assets/tavis-logo.svg"), "utf8");
 
   const svg = await satori(
@@ -125,16 +126,20 @@ export async function renderOgCard({ title, accent, visual }: OgCard, cta: strin
       {await art(visual)}
       <div style={{ position: "absolute", left: 80, top: 70, bottom: 70, width: column, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
         <img src={svgData(logo)} width={216} height={56} />
-        <div style={{ display: "flex", flexDirection: "column", fontWeight: 900, fontSize, lineHeight: 1.02, letterSpacing: -1.5 }}>
-          {lines.map((line) => (
-            <div key={line}>{line}</div>
+        <div style={{ display: "flex", flexDirection: "column", fontWeight: 900, fontSize: size, lineHeight: leading, letterSpacing: tracking }}>
+          {rows.map((row, i) => (
+            <div key={i} style={{ display: "flex", whiteSpace: "nowrap", color: row.accent ? brandInk : ink }}>
+              {plain(row.text)}
+            </div>
           ))}
-          {accentLine && <div style={{ color: brandInk }}>{accentLine}</div>}
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
+        {/* The button may run past the headline column: the disc is narrow down here, and the Malay label is long. */}
+        <div style={{ display: "flex", alignItems: "center", gap: 18, width: 640 }}>
           <div
             style={{
               display: "flex",
+              flexShrink: 0,
+              whiteSpace: "nowrap",
               padding: "14px 26px",
               borderRadius: 18,
               background: brand,
