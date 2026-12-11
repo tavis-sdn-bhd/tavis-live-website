@@ -172,7 +172,7 @@
     "full": 200
   },
   "/assets/tavis-timetable-2027.png": {
-    "base": "/variants/tavis-timetable-2027.a18e7dd9",
+    "base": "/variants/tavis-timetable-2027.82cf834d",
     "widths": [
       256,
       384,
@@ -183,7 +183,7 @@
     "full": 1080
   },
   "/assets/tuition-team-sm.webp": {
-    "base": "/variants/tuition-team-sm.19e18acb",
+    "base": "/variants/tuition-team-sm.3f147143",
     "widths": [
       256,
       384
@@ -191,7 +191,7 @@
     "full": 480
   },
   "/assets/tuition-team.webp": {
-    "base": "/variants/tuition-team.d22fc07b",
+    "base": "/variants/tuition-team.bd4ce3d9",
     "widths": [
       256,
       384,
@@ -316,7 +316,7 @@
     "full": 439
   },
   "/assets/tutors.webp": {
-    "base": "/variants/tutors.30464940",
+    "base": "/variants/tutors.90173f5d",
     "widths": [
       256,
       384,
