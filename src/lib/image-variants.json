@@ -75,6 +75,16 @@
     ],
     "full": 320
   },
+  "/assets/badges/google-play-en.png": {
+    "base": "/variants/badges-google-play-en.186bd4d0",
+    "widths": [
+      256,
+      384,
+      512,
+      640
+    ],
+    "full": 646
+  },
   "/assets/dr-suhada.webp": {
     "base": "/variants/dr-suhada.58add4ff",
     "widths": [
@@ -156,6 +166,78 @@
     ],
     "full": 298
   },
+  "/assets/press/bebasnews.png": {
+    "base": "/variants/press-bebasnews.888519a3",
+    "widths": [
+      256,
+      384,
+      512,
+      640
+    ],
+    "full": 800
+  },
+  "/assets/press/cilisos.png": {
+    "base": "/variants/press-cilisos.f5100df2",
+    "widths": [
+      256
+    ],
+    "full": 300
+  },
+  "/assets/press/focus-malaysia.png": {
+    "base": "/variants/press-focus-malaysia.8ec1b9ce",
+    "widths": [
+      256
+    ],
+    "full": 294
+  },
+  "/assets/press/kita-reporters.png": {
+    "base": "/variants/press-kita-reporters.06f9b851",
+    "widths": [
+      256
+    ],
+    "full": 334
+  },
+  "/assets/press/kl-hype.png": {
+    "base": "/variants/press-kl-hype.ce8816b9",
+    "widths": [
+      256,
+      384,
+      512,
+      640
+    ],
+    "full": 775
+  },
+  "/assets/press/new-straits-times.png": {
+    "base": "/variants/press-new-straits-times.3dbcd0c1",
+    "widths": [
+      256,
+      384,
+      512,
+      640,
+      828
+    ],
+    "full": 894
+  },
+  "/assets/press/relevan.png": {
+    "base": "/variants/press-relevan.ae03b3b9",
+    "widths": [],
+    "full": 218
+  },
+  "/assets/press/suria.png": {
+    "base": "/variants/press-suria.722926d3",
+    "widths": [
+      256
+    ],
+    "full": 331
+  },
+  "/assets/press/the-malaysia-press.png": {
+    "base": "/variants/press-the-malaysia-press.d07686fa",
+    "widths": [
+      256,
+      384
+    ],
+    "full": 437
+  },
   "/assets/student-nurfatehah.webp": {
     "base": "/variants/student-nurfatehah.f2e3b842",
     "widths": [],
@@ -170,6 +252,88 @@
     "base": "/variants/student-vaishavi.12312054",
     "widths": [],
     "full": 200
+  },
+  "/assets/students/blue-head.webp": {
+    "base": "/variants/students-blue-head.6303193f",
+    "widths": [],
+    "full": 192
+  },
+  "/assets/students/blue-small.webp": {
+    "base": "/variants/students-blue-small.e3d1b0f0",
+    "widths": [],
+    "full": 160
+  },
+  "/assets/students/blue.webp": {
+    "base": "/variants/students-blue.e05de959",
+    "widths": [
+      256,
+      384,
+      512
+    ],
+    "full": 610
+  },
+  "/assets/students/green-head.webp": {
+    "base": "/variants/students-green-head.508b03be",
+    "widths": [],
+    "full": 192
+  },
+  "/assets/students/green-small.webp": {
+    "base": "/variants/students-green-small.45e12f32",
+    "widths": [],
+    "full": 160
+  },
+  "/assets/students/green.webp": {
+    "base": "/variants/students-green.3530200f",
+    "widths": [
+      256,
+      384,
+      512
+    ],
+    "full": 610
+  },
+  "/assets/students/hijab-grey.webp": {
+    "base": "/variants/students-hijab-grey.25ddbe34",
+    "widths": [],
+    "full": 96
+  },
+  "/assets/students/hijab-olive.webp": {
+    "base": "/variants/students-hijab-olive.ac0c70d8",
+    "widths": [],
+    "full": 96
+  },
+  "/assets/students/hijab-plum.webp": {
+    "base": "/variants/students-hijab-plum.9980cb3e",
+    "widths": [],
+    "full": 96
+  },
+  "/assets/students/hijab-rose.webp": {
+    "base": "/variants/students-hijab-rose.aa9a988f",
+    "widths": [],
+    "full": 96
+  },
+  "/assets/students/hijab-sage.webp": {
+    "base": "/variants/students-hijab-sage.222b3574",
+    "widths": [],
+    "full": 96
+  },
+  "/assets/students/pink-head.webp": {
+    "base": "/variants/students-pink-head.f3d121da",
+    "widths": [],
+    "full": 192
+  },
+  "/assets/students/pink-small.webp": {
+    "base": "/variants/students-pink-small.061aa8ab",
+    "widths": [],
+    "full": 160
+  },
+  "/assets/students/pink.webp": {
+    "base": "/variants/students-pink.3f73ec36",
+    "widths": [
+      256,
+      384,
+      512
+    ],
+    "full": 610
   },
   "/assets/tavis-timetable-2027.png": {
     "base": "/variants/tavis-timetable-2027.82cf834d",

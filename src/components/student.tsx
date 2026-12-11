@@ -3,11 +3,24 @@
    frame: the frame keeps every look on one 200 × 512 canvas with the feet on one line, and `head` crops the same
    picture to a square portrait, so the tab bar and the home greeting never drift from the full figure. */
 
+import variants from "@/lib/image-variants.json";
+
 export type Look = "pink" | "green" | "blue";
 /** The shop's hijab outfits: the sage one the student owns, and the colours still locked. */
 export type HijabTone = "sage" | "olive" | "rose" | "grey" | "plum";
 
 const art = "/assets/students";
+
+const manifest: Readonly<Record<string, { readonly base: string; readonly widths: readonly number[] }>> = variants;
+
+/** An SVG <image> takes no srcset, so each file gets one size. A full figure is drawn at most about 340 device pixels
+    wide (the rewards hero on a 3x phone), so it gets its 512px variant, half the bytes of the 610px original; the
+    heads and small copies are already smaller than any variant and stay as they are. */
+function artUrl(file: string) {
+  const url = `${art}/${file}.webp`;
+  const entry = manifest[url];
+  return entry?.widths.includes(512) ? `${entry.base}-512.webp` : url;
+}
 
 /** A player with no avatar: a plain figure in the current text colour. */
 function Placeholder() {
@@ -48,9 +61,9 @@ export function Student({ look, head, small, tone, label, className }: StudentPr
       {!file ? (
         <Placeholder />
       ) : head ? (
-        <image href={`${art}/${file}.webp`} x="10" y="10" width="180" height="180" />
+        <image href={artUrl(file)} x="10" y="10" width="180" height="180" />
       ) : (
-        <image href={`${art}/${file}.webp`} width="200" height="512" />
+        <image href={artUrl(file)} width="200" height="512" />
       )}
     </svg>
   );

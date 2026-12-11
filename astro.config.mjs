@@ -31,10 +31,10 @@ export default defineConfig({
       },
     }),
   ],
-  // No image.domains yet, so the blog's images are served as uploaded, a post's share image included
-  // (src/pages/blog/[slug].astro). EmDash resizes a media-library image only on a host listed there, and for a
-  // pre-rendered page the build does the resizing, fetching each original from www.tavis.live. Until that address
-  // serves this Worker the fetch fails, so the host goes in at launch (README, Launch).
+  // EmDash resizes a media-library image only on a host listed here. For a pre-rendered page the build does the
+  // resizing, fetching each original from www.tavis.live and writing it at several widths as static files, a post's
+  // share image included (src/pages/blog/[slug].astro).
+  image: { domains: ["www.tavis.live"] },
   vite: { plugins: [tailwindcss()] },
   devToolbar: { enabled: false },
 });

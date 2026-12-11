@@ -40,7 +40,8 @@ async function processSource(name) {
     .update(JSON.stringify({ webp, libwebp: sharp.versions.webp }))
     .digest("hex")
     .slice(0, 8);
-  const stem = `${path.parse(name).name}.${hash}`;
+  // A file in a subfolder keeps the folder in its name (press/suria.png → press-suria), so names can't collide.
+  const stem = `${name.replace(/\.[^.]+$/, "").replaceAll("/", "-")}.${hash}`;
   const widths = ladder.filter((w) => w < width);
   const files = [];
 
@@ -59,7 +60,11 @@ async function processSource(name) {
 }
 
 await mkdir(variantDir, { recursive: true });
-const sources = (await readdir(sourceDir)).filter((f) => raster.test(f)).sort();
+// Subfolders too (press logos, store badges, students): a raster missed here is served at full size.
+const sources = (await readdir(sourceDir, { recursive: true }))
+  .map((f) => f.split(path.sep).join("/"))
+  .filter((f) => raster.test(f))
+  .sort();
 const results = await Promise.all(sources.map(processSource));
 
 const keep = new Set(results.flatMap((r) => r.files));

@@ -275,7 +275,8 @@ export function Classroom({
           <div className="relative min-h-0 flex-1 overflow-hidden bg-sky-soft">
             <span aria-hidden="true" className="absolute left-1/2 top-[12%] aspect-square w-[84%] -translate-x-1/2 rounded-full bg-paper" />
             {/* The team photo is a cut-out, 1.88:1, whose back row reaches its top edge: set narrower than the stage and on its floor, it keeps air above the heads. It is also held under the stage's height, so a bar made taller by a long label shrinks the team and never crops their heads. */}
-            <Image src={image.src} alt={image.alt} width={image.w} height={image.h} sizes="(min-width: 768px) 400px, 70vw" className="absolute bottom-0 left-1/2 h-auto max-h-[94%] w-[86%] max-w-none -translate-x-1/2 object-contain object-bottom" />
+            {/* In a hero (`intro="load"`) the photo is the page's largest paint, so it loads at once, not when laid out. */}
+            <Image src={image.src} alt={image.alt} width={image.w} height={image.h} priority={intro === "load"} sizes="(min-width: 768px) 400px, 70vw" className="absolute bottom-0 left-1/2 h-auto max-h-[94%] w-[86%] max-w-none -translate-x-1/2 object-contain object-bottom" />
             <div aria-hidden="true" className="scene-pop absolute bottom-[3cqw] left-[3.5cqw] flex gap-[1.4cqw] rounded-full bg-paper p-[1.2cqw] shadow-[0_3px_0_var(--color-line-strong)]" style={delay(650)}>
               <span className={cx(control, "bg-cream text-forest")}>
                 <Microphone />
