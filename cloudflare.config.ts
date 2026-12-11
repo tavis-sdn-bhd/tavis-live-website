@@ -10,6 +10,10 @@ export default defineConfig({
 		domains: ["www.tavis.live", "tavis.live"],
 		// Kept on for the links sent before launch; its pages name www.tavis.live as canonical.
 		workersDev: true,
+		// Workers Logs: every request, exception and console line, searchable in the dashboard for three days.
+		observability: {
+			enabled: true,
+		},
 		compatibilityDate: "2026-11-18",
 		compatibilityFlags: [
 			"nodejs_compat",

@@ -83,6 +83,11 @@ const canonical = Astro.props.notFound ? null : (own?.canonical ?? siteUrl + rou
     <link rel="apple-touch-icon" href="/apple-icon.png" />
     <!-- Applies a saved "Pause animations" choice before first paint, so CSS loops never start. -->
     <script is:inline>try{if(localStorage.getItem("tavis:motion")==="paused")document.documentElement.dataset.motion="paused"}catch(e){}</script>
+    {/* Cloudflare Web Analytics on the tavis.live zone: visits and real visitors' Core Web Vitals, without cookies. Left
+        out of dev so local visits aren't counted. */}
+    {import.meta.env.PROD && (
+      <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"191f7c987cf443aa84ba15abde73a2bf"}'></script>
+    )}
   </head>
   <body class="v2" data-design="ba">
     <StructuredData />

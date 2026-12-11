@@ -5,7 +5,9 @@ export const links = {
   /** The web app's sign-up form, where a desktop's "Get Tavis free" goes. */
   signUp: "https://app.tavis.live/signup",
   appStore: "https://apps.apple.com/my/app/tavis/id1580342756",
-  googlePlay: "https://play.google.com/store/apps/details?id=com.tavis.tavisapp.v26",
+  /** The referrer is a campaign tag, so Play Console counts installs that came from this site. */
+  googlePlay:
+    "https://play.google.com/store/apps/details?id=com.tavis.tavisapp.v26&referrer=utm_source%3Dtavis.live%26utm_medium%3Dwebsite%26utm_campaign%3Dwebsite",
   /** Scanned from the desktop QR code; sends each phone to its own store. */
   get: "https://www.tavis.live/get",
   whatsapp: "https://wa.me/60106536780?text=%28GA%29HiTavis",

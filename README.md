@@ -207,6 +207,12 @@ pnpm run deploy
 
 The adapter also binds `SESSION` (KV) and `IMAGES` (Cloudflare Images); `cf deploy --prebuilt --dry-run` lists every binding the Worker will get. The deploy attaches `www.tavis.live` and `tavis.live` (`domains` in `cloudflare.config.ts`); the `tavis.live` zone is in the same account, with every other record DNS only. `workersDev: true` keeps the `*.workers.dev` address, which a deploy turns off when the config leaves it out.
 
+## Monitoring
+
+- **Visits and speed:** Cloudflare Web Analytics, in the dashboard under Analytics & Logs › Web Analytics (site `tavis.live`). `src/layouts/Ba.astro` loads its beacon on every page in production builds. It sets no cookies, and reports real visitors' Core Web Vitals by page.
+- **Errors:** Workers Logs (`observability` in `cloudflare.config.ts`) keeps every request, exception and `console` line for three days, under Workers › tavis-live-website › Logs.
+- **App installs:** the Google Play link carries `utm_source=tavis.live` (`links.googlePlay` in `src/lib/content.ts`), so Play Console counts installs from the site, the `/get` QR code included. The App Store link carries no campaign: App Store Connect counts one only with the team's provider token (`pt=`), which is in App Store Connect › App Analytics › Campaigns. Add `?pt=<token>&ct=website&mt=8` to `links.appStore` once Tavis provides it.
+
 ## Launch
 
 `tavis.live` has served this Worker since 11 December 2026, and its pages no longer send `noindex` (only `/get` does, which only forwards phones to their store). What is left:
