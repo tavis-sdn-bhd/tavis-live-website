@@ -6,6 +6,10 @@ export default defineConfig({
 	accountId: "27640b0421c0fa25376a1892ad12f2d8",
 	worker: {
 		name: "tavis-live-website",
+		// Every page names www.tavis.live as canonical.
+		domains: ["www.tavis.live", "tavis.live"],
+		// Kept on for the links sent before launch; its pages name www.tavis.live as canonical.
+		workersDev: true,
 		compatibilityDate: "2026-11-18",
 		compatibilityFlags: [
 			"nodejs_compat",

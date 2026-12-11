@@ -49,8 +49,7 @@ const canonical = Astro.props.notFound ? null : (own?.canonical ?? siteUrl + rou
     <meta name="theme-color" content="#ffffff" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="robots" content="noindex, nofollow" />
-    {/* Kept out of search after launch too: /get only forwards phones to their store. */}
+    {/* Kept out of search: /get only forwards phones to their store. */}
     {page === "/get" && <meta name="robots" content="noindex, follow" />}
     {canonical && <link rel="canonical" href={canonical} />}
     <meta property="og:title" content={title} />

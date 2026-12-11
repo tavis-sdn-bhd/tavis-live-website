@@ -13,7 +13,7 @@ Built by [Cynco](https://cynco.io). The repository moves to Tavis at handover.
 
 ## Status
 
-Design BA is ported from the proposal site and served at `/`. The old `/ba` addresses redirect there, and so do tavis.live's old addresses (`public/_redirects`). Every page sends `noindex` until launch.
+Design BA is ported from the proposal site and served at `/`. The old `/ba` addresses redirect there, and so do tavis.live's old addresses (`public/_redirects`).
 
 BA's pages, the blog, `/get` and the 404 page are pre-rendered (`export const prerender = true`): built once at deploy and served as static files, so they never wake the Worker and cost no CPU. They only change with a deploy. The Worker handles only what has to be live: EmDash's admin and API, the media library's files, and the contact form's submissions. On Workers' free plan a Worker request may use 10 ms of CPU and EmDash's start-up alone takes more, so those routes can fail there with Cloudflare's error 1102; the paid plan lifts the limit. The blog was rendered by the Worker until its posts began failing that way.
 
@@ -68,7 +68,7 @@ The first visit to `/_emdash/admin` runs EmDash's setup. Locally, the dev server
 | `src/components/` | The React components the pages share |
 | `src/lib/site.ts` | Pages, titles, and each language's path prefix |
 | `src/og/cards.ts` | Each page's Open Graph card: its words and its art |
-| `src/middleware.ts` | Contact form rate limits and checks, security and `noindex` headers |
+| `src/middleware.ts` | Contact form rate limits and checks, security headers |
 | `public/_headers`, `public/_redirects` | The same headers for static files and pre-rendered pages, and the redirects from old addresses, applied by Cloudflare before the Worker |
 
 ## Blog
@@ -205,13 +205,13 @@ cf r2 buckets create --name tavis-live-media
 pnpm run deploy
 ```
 
-The adapter also binds `SESSION` (KV) and `IMAGES` (Cloudflare Images); `cf deploy --prebuilt --dry-run` lists every binding the Worker will get. The site is served on `*.workers.dev` until `tavis.live` moves to that account.
+The adapter also binds `SESSION` (KV) and `IMAGES` (Cloudflare Images); `cf deploy --prebuilt --dry-run` lists every binding the Worker will get. The deploy attaches `www.tavis.live` and `tavis.live` (`domains` in `cloudflare.config.ts`); the `tavis.live` zone is in the same account, with every other record DNS only. `workersDev: true` keeps the `*.workers.dev` address, which a deploy turns off when the config leaves it out.
 
 ## Launch
 
-When `tavis.live` points at this Worker:
+`tavis.live` has served this Worker since 11 December 2026, and its pages no longer send `noindex` (only `/get` does, which only forwards phones to their store). What is left:
 
-1. Remove `X-Robots-Tag` from `public/_headers` and `src/middleware.ts`, and the `noindex, nofollow` robots meta from `src/layouts/Ba.astro`. Keep the one for `/get` under it, which only forwards phones to their store. Every page already names its `www.tavis.live` address as canonical, so the `workers.dev` copy credits the live site.
+1. Remove `tavis.live` and `www.tavis.live` from the Webflow project's custom domains. Webflow hosts on Cloudflare, and until then it still holds the hostnames' certificate.
 2. Submit both sitemaps in Google Search Console: `/sitemap.xml` (EmDash's, the blog's posts) and `/sitemap-pages.xml` (the site's pages in both languages). EmDash serves `/robots.txt` and names only its own. To name both, add `Sitemap: https://www.tavis.live/sitemap-pages.xml` under the admin's SEO settings, and EmDash appends its own line.
 3. Set up form emails (Contact form, above).
 4. Resize the blog's images. Add `image: { domains: ["www.tavis.live"] }` to `astro.config.mjs` and deploy again. The build then fetches each post's image from `www.tavis.live` and writes it at several widths as static files, so a phone no longer downloads the original and the pages' images stop passing through the Worker. Each post's share image becomes a JPEG at most 1200 px wide in the same build (`src/pages/blog/[slug].astro`); until then it is the upload, and WhatsApp's link previews ask for an image under 600 kB, which 38 of the 56 uploads are over. The fetch fails until `www.tavis.live` serves this Worker, which is why this is its own deploy after the domain moves. A trial build against the `workers.dev` address resized the 56 images into 508 files in 9 seconds: the originals average 603 kB, the resized files 44 kB, 22 MB in all. A second trial wrote the 56 share images at 32 to 130 kB.
