@@ -17,6 +17,10 @@
 /assets/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
+# Static files are served by extension, which gives .txt no charset; llms.txt has dashes and curly quotes.
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+
 # Each page as Markdown for agents (scripts/agents/markdown.ts). Search results should be the HTML page.
 /*.md
   Content-Type: text/markdown; charset=utf-8

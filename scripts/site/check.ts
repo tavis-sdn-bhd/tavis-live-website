@@ -426,6 +426,7 @@ async function checkAgents() {
   const llms = await get("/llms.txt");
   const text = llms.body.toString("utf8");
   if (llms.status !== 200 || !text.startsWith("# Tavis\n\n> ") || !text.includes("\n## When to use Tavis\n")) report("fail", `/llms.txt: ${answer(llms)}, ${text.length} bytes`, where);
+  if (!/charset=utf-8/i.test(llms.type)) report("fail", `/llms.txt is ${llms.type}, with no UTF-8 charset`, where);
   const named = [...text.matchAll(/\]\((https:\/\/[^)\s]+\.md)\)/g)].map((match) => onBase(new URL(match[1])));
   // Every page found has Markdown, whether or not /llms.txt names it. /get only forwards phones to their store.
   const twins = [...new Set([...named, ...[...pages.keys()].filter((pathname) => pathname !== "/get").map((pathname) => new URL(markdownPath(pathname), base))].map((url) => url.href))].map((href) => new URL(href));
