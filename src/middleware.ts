@@ -19,7 +19,8 @@ const maxBodyBytes = 16 * 1024;
 const securityHeaders = {
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "strict-origin-when-cross-origin",
-  "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+  // No includeSubDomains: other tavis.live hosts (mail, partnerships, the app's betas) still answer over plain HTTP.
+  "Strict-Transport-Security": "max-age=31536000",
   "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
   "Content-Security-Policy": "frame-ancestors 'self'",
 };

@@ -1,12 +1,12 @@
 # Cloudflare Workers static assets reads this file from the build's client directory.
 # These rules cover the static files, the pre-rendered pages included; src/middleware.ts sets the same on what the
-# Worker renders.
+# Worker renders. HSTS leaves out includeSubDomains: other tavis.live hosts still answer over plain HTTP.
 
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Content-Security-Policy: frame-ancestors 'self'
-  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Strict-Transport-Security: max-age=31536000
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 
 # scripts/image-variants.mjs names each file by a hash of its source and settings.
