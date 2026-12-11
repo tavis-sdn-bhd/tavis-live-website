@@ -2,9 +2,10 @@
 
 import { usePathname } from "@/lib/pathname";
 import { type FormEvent, type KeyboardEvent, useId, useState } from "react";
+import { links } from "@/lib/content";
 import { enquiryLimits } from "@/lib/enquiry";
 import { DrawnCheck } from "./icons";
-import { cx } from "./ui";
+import { NewTab, cx } from "./ui";
 
 type Status = { kind: "idle" } | { kind: "sending" } | { kind: "sent" } | { kind: "failed"; message: string };
 
@@ -184,6 +185,14 @@ export function ContactForm({ buttonClassName, fieldClassName = "rounded-control
           ) : null}
         </p>
       </div>
+      {/* Says who keeps the details and why, where they are given (PDPA). A new tab, so a half-written message survives. */}
+      <p className="text-small font-semibold text-muted">
+        Tavis Sdn. Bhd. uses these details to reply to your message.{" "}
+        <a href={links.privacy} target="_blank" rel="noopener noreferrer" className="link-press whitespace-nowrap underline decoration-2 underline-offset-4 hover:text-night">
+          Read the Privacy Policy
+          <NewTab />
+        </a>
+      </p>
     </form>
   );
 }
