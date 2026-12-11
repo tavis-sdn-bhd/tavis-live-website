@@ -1,4 +1,4 @@
-import type { SVGProps } from "react";
+import type { CSSProperties, SVGProps } from "react";
 
 /**
  * One family throughout: Phosphor (256 grid).
@@ -71,6 +71,14 @@ export const Check = (p: IconProps) => (
   <Icon {...p}>
     <path d="m232.49 80.49-128 128a12 12 0 0 1-17 0l-56-56a12 12 0 1 1 17-17L96 183 215.51 63.51a12 12 0 0 1 17 17Z" />
   </Icon>
+);
+
+/** The check as a stroke rather than Phosphor's filled outline, so it draws itself as it mounts: for something that
+    has just happened, such as a message sent or an answer right. `delay` is in ms. */
+export const DrawnCheck = ({ delay = 0, ...p }: IconProps & { delay?: number }) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" {...p}>
+    <path d="M4 12.5 9.5 18 20 7" pathLength={1} className="intro-draw" style={{ "--delay": `${delay}ms` } as CSSProperties} />
+  </svg>
 );
 
 export const Menu = (p: IconProps) => (

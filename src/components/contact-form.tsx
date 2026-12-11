@@ -3,6 +3,7 @@
 import { usePathname } from "@/lib/pathname";
 import { type FormEvent, type KeyboardEvent, useId, useState } from "react";
 import { enquiryLimits } from "@/lib/enquiry";
+import { DrawnCheck } from "./icons";
 import { cx } from "./ui";
 
 type Status = { kind: "idle" } | { kind: "sending" } | { kind: "sent" } | { kind: "failed"; message: string };
@@ -171,8 +172,16 @@ export function ContactForm({ buttonClassName, fieldClassName = "rounded-control
         <button type="submit" disabled={sending} className={cx(buttonClassName, "min-w-32")}>
           {sending ? "Sending" : "Send"}
         </button>
-        <p role="status" aria-live="polite" className="min-w-0 flex-1 text-body-sm font-bold empty:hidden">
-          {status.kind === "sent" ? "Thanks. We’ll reply by email." : status.kind === "failed" ? status.message : ""}
+        {/* Empty while sending, so each reply rises in from `starting:` as it fills the line. */}
+        <p role="status" aria-live="polite" className="flex min-w-0 flex-1 items-center gap-2 text-body-sm font-bold transition-[opacity,translate] duration-300 ease-out-quart empty:hidden starting:translate-y-1 starting:opacity-0">
+          {status.kind === "sent" ? (
+            <>
+              <DrawnCheck delay={150} className="size-5 shrink-0" />
+              <span>Thanks. We’ll reply by email.</span>
+            </>
+          ) : status.kind === "failed" ? (
+            status.message
+          ) : null}
         </p>
       </div>
     </form>

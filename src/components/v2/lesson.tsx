@@ -2,12 +2,12 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
-import { useEffect, useId, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useId, useRef, useState } from "react";
 import { optionState, q17 as question, q17Answer, type OptionKey } from "@/lib/questions";
 import { Bacteriophage } from "../bacteriophage";
 import { Coin } from "../coin";
 import { DigitRoll } from "../digit-roll";
-import { Check, Close } from "../icons";
+import { Check, Close, DrawnCheck } from "../icons";
 import { Mascot } from "../mascot";
 import { easeOutExpo } from "../motion";
 import { cx } from "../ui";
@@ -154,8 +154,13 @@ export function Lesson({ className }: { className?: string }) {
             className={cx("absolute inset-x-0 bottom-0 px-5 pb-4 pt-4 sm:px-7", correct ? "bg-mint" : "bg-wrong-soft")}
           >
             <div className="flex items-center gap-3">
-              <span className={cx("grid size-11 shrink-0 place-items-center rounded-full bg-paper", correct ? "text-correct-ink" : "text-wrong")}>
-                {correct ? <Check className="size-6" /> : <Close className="size-5" />}
+              {/* A right answer is the payoff: the badge pops as the banner settles and its check draws. A wrong one
+                  already shook its tile, so its badge just arrives. */}
+              <span
+                className={cx("grid size-11 shrink-0 place-items-center rounded-full bg-paper", correct ? "intro-pop text-correct-ink" : "text-wrong")}
+                style={correct ? ({ "--delay": "150ms" } as CSSProperties) : undefined}
+              >
+                {correct ? <DrawnCheck delay={350} className="size-6" /> : <Close className="size-5" />}
               </span>
               <div className="min-w-0">
                 <p className={cx("text-[1.375rem] font-black leading-tight", correct ? "text-correct-ink" : "text-wrong-ink")}>

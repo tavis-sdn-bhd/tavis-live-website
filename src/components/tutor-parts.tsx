@@ -190,22 +190,15 @@ export function Week({ lessons, now }: { lessons: readonly Lesson[]; now: Moment
   );
 }
 
-/** A class preview: the video's own frame and a play button, which loads YouTube only when pressed. */
+/** A class preview: the video's own frame and a play button, which loads YouTube only when pressed. The frame stays up
+    while the player loads, then the player fades in over it and takes focus, so there is no empty box between them. */
 export function VideoPreview({ id, name }: { id: string; name: string }) {
-  const [playing, setPlaying] = useState(false);
+  const [stage, setStage] = useState<"poster" | "loading" | "shown" | "playing">("poster");
   const label = `A preview of ${name}’s class`;
   return (
     <div className="relative aspect-video overflow-hidden rounded-[2rem] border-2 border-b-4 border-line bg-forest-deep">
-      {playing ? (
-        <iframe
-          src={"https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&rel=0"}
-          title={label}
-          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-          allowFullScreen
-          className="absolute inset-0 size-full"
-        />
-      ) : (
-        <button type="button" onClick={() => setPlaying(true)} className="group absolute inset-0 grid place-items-center">
+      {stage !== "playing" && (
+        <button type="button" onClick={() => setStage("loading")} disabled={stage !== "poster"} className="group absolute inset-0 grid place-items-center">
           <img src={"https://i.ytimg.com/vi/" + id + "/maxresdefault.jpg"} alt="" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-[1.02]" />
           <span aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-forest-deep/50 via-transparent to-transparent" />
           <span className="relative grid size-[clamp(4rem,3rem+4vw,6rem)] place-items-center rounded-full bg-brand text-forest shadow-[0_6px_0_var(--color-brand-ink)] transition-transform duration-200 group-hover:scale-105 group-active:translate-y-1 group-active:shadow-[0_2px_0_var(--color-brand-ink)]">
@@ -213,6 +206,20 @@ export function VideoPreview({ id, name }: { id: string; name: string }) {
           </span>
           <span className="sr-only">{label}</span>
         </button>
+      )}
+      {stage !== "poster" && (
+        <iframe
+          src={"https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&rel=0"}
+          title={label}
+          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+          allowFullScreen
+          onLoad={(event) => {
+            event.currentTarget.focus({ preventScroll: true });
+            setStage((s) => (s === "loading" ? "shown" : s));
+          }}
+          onTransitionEnd={(event) => event.propertyName === "opacity" && setStage("playing")}
+          className={cx("absolute inset-0 size-full transition-opacity duration-200 ease-out-quart", stage === "loading" && "opacity-0")}
+        />
       )}
     </div>
   );
