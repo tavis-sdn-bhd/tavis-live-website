@@ -301,7 +301,7 @@ export const pressHighlights = ["The Star", "New Straits Times", "Malaysiakini",
 
 /* ───────────────────── 2027 timetable (from tavis-timetable-2027.png) ─────────────────────
    Transcribed cell by cell. Tutor names follow their tavis.live profiles; the printed PNG spells Sir Izaat as "Izzat".
-   Since then Sir Shahiran has taken Form 5 Sejarah on Monday from Sir Kamal, whom Tavis asked to take off the site (December 2026). */
+   Since then Sir Shahiran has taken over Form 5 Sejarah on Monday (December 2026). */
 
 export type Slot = { readonly subject: string; readonly tutor: string; readonly start: string; readonly end: string };
 type Week = readonly [readonly Slot[], readonly Slot[], readonly Slot[], readonly Slot[], readonly Slot[]];
