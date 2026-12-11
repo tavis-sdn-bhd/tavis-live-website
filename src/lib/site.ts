@@ -51,7 +51,7 @@ const pages = {
     designs: ["ba"],
   },
   "/about": {
-    label: "About",
+    label: "About Us",
     title: "Our story, from 2022 to today — Tavis",
     description:
       "How Tavis grew from 2022 to 2026, meet co-founder Dr Nurul Suhada Mazalan, and see where Tavis has been featured in the Malaysian press.",
