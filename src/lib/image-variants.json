@@ -85,15 +85,6 @@
     ],
     "full": 646
   },
-  "/assets/dr-suhada.webp": {
-    "base": "/variants/dr-suhada.58add4ff",
-    "widths": [
-      256,
-      384,
-      512
-    ],
-    "full": 534
-  },
   "/assets/journey-2022.webp": {
     "base": "/variants/journey-2022.b49b2ccb",
     "widths": [
