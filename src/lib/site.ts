@@ -93,9 +93,11 @@ export function deckOf(design: DesignId): DeckPage[] {
   });
 }
 
-/** A design's header, footer and 404 links: every page of its deck but home, which the logo covers. */
+/** A design's header, footer and 404 links: every page of its deck but home, which the logo covers, then Contact,
+    which is outside every design but is where a visitor with a question goes. */
 export function navOf(design: DesignId): DeckPage[] {
-  return deckOf(design).filter((page) => page.href !== "/");
+  const contact = pages["/contact"];
+  return [...deckOf(design).filter((page) => page.href !== "/"), { href: "/contact", label: contact.label, description: contact.description }];
 }
 
 /** A deck path in a design, under its prefix. BA has none, so its paths are unchanged. */

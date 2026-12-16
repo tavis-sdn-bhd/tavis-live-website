@@ -129,29 +129,31 @@ export function Lesson({ className }: { className?: string }) {
         </div>
       </div>
 
-      <div className="border-t-2 border-line px-5 py-4 sm:px-7">
-        <button
-          type="button"
-          onClick={check}
-          disabled={!picked || stage === "checked"}
-          className={
-            picked && stage === "choosing"
-              ? buttonClass({ className: "w-full" })
-              : "h-12 w-full rounded-2xl bg-line font-display text-small uppercase tracking-[0.06em] text-muted"
-          }
-        >
-          Check
-        </button>
-      </div>
-
-      <AnimatePresence>
-        {stage === "checked" && (
+      {/* The verdict takes the Check bar's place, so it covers no option: the card grows by what the explanation needs. */}
+      <AnimatePresence mode="popLayout" initial={false}>
+        {stage === "choosing" ? (
+          <motion.div key="check" exit={{ opacity: 0, transition: { duration: 0.15 } }} className="border-t-2 border-line px-5 py-4 sm:px-7">
+            <button
+              type="button"
+              onClick={check}
+              disabled={!picked}
+              className={
+                picked
+                  ? buttonClass({ className: "w-full" })
+                  : "h-12 w-full rounded-2xl bg-line font-display text-small uppercase tracking-[0.06em] text-muted"
+              }
+            >
+              Check
+            </button>
+          </motion.div>
+        ) : (
           <motion.div
+            key="verdict"
             initial={reduce ? { opacity: 0 } : { y: "100%" }}
             animate={reduce ? { opacity: 1 } : { y: 0 }}
             exit={reduce ? { opacity: 0 } : { y: "100%" }}
             transition={{ duration: 0.45, ease: easeOutExpo }}
-            className={cx("absolute inset-x-0 bottom-0 px-5 pb-4 pt-4 sm:px-7", correct ? "bg-mint" : "bg-wrong-soft")}
+            className={cx("px-5 pb-4 pt-4 sm:px-7", correct ? "bg-mint" : "bg-wrong-soft")}
           >
             <div className="flex items-center gap-3">
               {/* A right answer is the payoff: the badge pops as the banner settles and its check draws. A wrong one
@@ -177,6 +179,12 @@ export function Lesson({ className }: { className?: string }) {
                 </p>
               </div>
             </div>
+            <p lang="ms" className={cx("mt-3 text-small font-bold leading-snug", correct ? "text-correct-ink" : "text-wrong-ink")}>
+              {question.why.ms}
+            </p>
+            <p lang="en" className={cx("mt-0.5 text-caption font-semibold leading-snug", correct ? "text-correct-ink/80" : "text-wrong-ink/80")}>
+              {question.why.en}
+            </p>
             <button
               ref={continueButton}
               type="button"
@@ -195,8 +203,8 @@ export function Lesson({ className }: { className?: string }) {
             ? `${picked} selected. Press Check.`
             : "Choose an answer, then press Check."
           : correct
-            ? `Correct. Plus ${question.reward} points.`
-            : `Not quite. The answer is ${q17Answer.key}, ${q17Answer.ms}, ${q17Answer.en}.`}
+            ? `Correct. Plus ${question.reward} points. ${question.why.ms} ${question.why.en}`
+            : `Not quite. The answer is ${q17Answer.key}, ${q17Answer.ms}, ${q17Answer.en}. ${question.why.ms} ${question.why.en}`}
       </p>
     </div>
   );

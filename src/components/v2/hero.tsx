@@ -75,7 +75,7 @@ export function HomeHero({ title, actions, footer }: { title: Title; actions: Re
         <div className="mx-auto grid w-full max-w-[60rem] items-center gap-8 py-10 md:grid-cols-2 md:gap-14 md:py-14">
           <Burst />
           <div className="text-center">
-            <h1 className="intro-fade mx-auto max-w-[24rem] text-[clamp(1.75rem,1.25rem+1.7vw,2.5rem)] font-extrabold leading-[1.2] text-forest" style={delay(150)}>
+            <h1 className="intro-fade mx-auto max-w-[28rem] text-balance text-[clamp(2.125rem,1.4rem+2.6vw,3.25rem)] font-black leading-[1.08] text-forest" style={delay(150)}>
               <Lines title={title} names={false} />
             </h1>
             <div className="intro-fade mx-auto mt-9 grid w-full max-w-[21rem] gap-3" style={delay(260)}>

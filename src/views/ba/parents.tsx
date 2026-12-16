@@ -1,6 +1,5 @@
 import { island } from "@/components/island";
 import { PhoneShot, BurstStage, Classroom, TreasureScene, type Piece } from "@/components/v2/art";
-import { Envelope, WhatsApp } from "@/components/icons";
 import { Mascot } from "@/components/mascot";
 import { Phone } from "@/components/phone";
 import { Voucher, voucherSizes } from "@/components/ticket";
@@ -9,7 +8,7 @@ import { GetButton } from "@/components/v2/get-button";
 import { SplitHero } from "@/components/v2/hero";
 import { Faq, Steps, SubjectGroups } from "@/components/v2/sections";
 import { Actions, Button, Centered, Feature, Section } from "@/components/v2/ui";
-import { links, rewards, screens } from "@/lib/content";
+import { rewards, screens } from "@/lib/content";
 import { askAboutTuition as ask, parentsPage as page, tuitionPage } from "@/lib/pages";
 
 
@@ -33,9 +32,10 @@ function Wave({ flip }: { flip?: boolean }) {
 }
 
 /** BA's page for parents, on Duolingo's ABC page: the worry and the promise, what a child gets, what they learn, how
-    tuition works, the questions parents ask (their child's data among them), then a way to talk to us. */
+    tuition works, and the questions parents ask (their child's data among them). The footer below is the way to talk
+    to us: WhatsApp, email and the form. */
 function ParentsPage() {
-  const { hero, gets, learn, steps, faq, contact } = page;
+  const { hero, gets, learn, steps, faq } = page;
 
   return (
     <>
@@ -98,27 +98,6 @@ function ParentsPage() {
       </Section>
 
       <Faq set={faq} />
-
-      <section id={contact.id} data-cta className="border-b-2 border-brand-deep/20 bg-brand py-[clamp(4rem,3rem+4vw,7rem)] text-brand-deep">
-        <div className="shell text-center">
-          <Centered band="green" title={contact.title} body={contact.body} />
-          <Actions className="mt-9">
-            <Button href={ask} tone="white" size="lg">
-              <WhatsApp aria-hidden="true" className="size-5" />
-              {contact.whatsapp}
-            </Button>
-          </Actions>
-          <p className="mt-6 flex flex-wrap items-center justify-center gap-x-6 font-bold">
-            <a href={links.email} className="link-press inline-flex min-h-11 items-center gap-2 hover:text-night">
-              <Envelope aria-hidden="true" className="size-5" />
-              {links.emailLabel}
-            </a>
-            <a href="#write" className="link-press inline-flex min-h-11 items-center underline decoration-2 underline-offset-4 hover:text-night">
-              {contact.form}
-            </a>
-          </p>
-        </div>
-      </section>
     </>
   );
 }

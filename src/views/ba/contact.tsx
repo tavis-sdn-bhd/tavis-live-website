@@ -1,13 +1,13 @@
 import { island } from "@/components/island";
 import { Envelope, PaperPlaneTilt, WhatsApp } from "@/components/icons";
 import { Mascot } from "@/components/mascot";
-import { Faq } from "@/components/v2/sections";
 import { buttonClass } from "@/components/v2/ui";
 import { company, links } from "@/lib/content";
 
 
-/** Every way to reach Tavis on one page, then the parents' questions. The form is the footer's (#write), as on every
-    page; below lg the link opens it. */
+/** Every way to reach Tavis on one page. The form is the footer's (#write), as on every page, and sits right under
+    this section so Write a message is a short step; below lg the link opens it. The parents' questions are on home
+    and /parents. */
 function ContactPage() {
   return (
     <>
@@ -50,7 +50,6 @@ function ContactPage() {
           </div>
         </dl>
       </section>
-      <Faq />
     </>
   );
 }

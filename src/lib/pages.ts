@@ -137,7 +137,7 @@ const plans = [
   { name: "Monthly", term: "1 month of tuition", perMonth: 99, total: 99, featured: false },
   { name: "3 Months", term: "3 months of tuition", perMonth: 90, total: 270, featured: false },
   { name: "6 Months", term: "6 months of tuition", perMonth: 80, total: 480, featured: false },
-  { name: "Full year", term: "10 months of tuition", perMonth: 70, total: 700, featured: true },
+  { name: "10 Months", term: "10 months of tuition", perMonth: 70, total: 700, featured: true },
 ] as const;
 
 const monthlyRate = plans[0].perMonth;
@@ -166,7 +166,7 @@ export type Tutor = {
 };
 
 const tutors: readonly Tutor[] = [
-  { name: "Ms Suhada", subjects: ["Sains", "Biologi", "Kimia"], credential: "Writes KSSM science modules", intro: "Cikgu Sue Dino, a graduate in Forensics and Chemistry, brings more than 6 years of valuable experience in teaching Sains, Kimia, & Biologi. She has also played an active role in writing and editing KSSM-based science modules for some of the top publishing companies in Malaysia. More than a subject tutor, Ms. Suhada also serves as the Academic & Tutor Coordinator at Tavis Online Tuition Centre.", video: "https://www.youtube.com/watch?v=qvSalB3BdF4", src: "/assets/tutor-sue-dino.webp", w: 520, h: 800 },
+  { name: "Ms Suhada", subjects: ["Sains", "Biologi", "Kimia"], credential: "Writes KSSM science modules", intro: "Cikgu Sue Dino, a graduate in Forensics and Chemistry, brings more than 6 years of valuable experience in teaching Sains, Kimia, & Biologi. She has also played an active role in writing and editing KSSM-based science modules for some of the top publishing companies in Malaysia. More than a subject tutor, Ms. Suhada also serves as the Academic & Tutor Coordinator at Tavis Online Tuition Centre, and she is one of Tavis’s co-founders.", video: "https://www.youtube.com/watch?v=qvSalB3BdF4", src: "/assets/tutor-sue-dino.webp", w: 520, h: 800 },
   { name: "Sir Azri", subjects: ["Matematik", "Perniagaan"], credential: "Tutoring since 2009", intro: "Sir Azri, an experienced and creative bilingual business subject tutor, is dedicated to teaching Matematik, Matematik Tambahan, Prinsip Perakaunan, and Ekonomi Asas, through both traditional and modern approaches. He has over 10 years of teaching experience, starting tutoring in 2009, and has actively participated in educational programs and seminars.", video: "https://www.youtube.com/watch?v=UH-DGrz2Oa4", src: "/assets/tutor-azri.webp", w: 461, h: 800 },
   { name: "Sir Syamim", subjects: ["Bahasa Melayu"], credential: "First-class honours, Malay", intro: "Sir Syamim, an experienced Malay language tutor, graduated with First-Class Honors in Malay Language. His educational journey includes a Postgraduate Programme in Education from the University of Malaya. With a strong commitment to education, he has been effectively guiding students from Year\u00a06 to Form\u00a05, excelling in module preparation and lesson planning since 2018.", video: "https://www.youtube.com/watch?v=uHD8-V4Tm3I", src: "/assets/tutor-syamim.webp", w: 439, h: 800 },
   { name: "Ms Mira", subjects: ["English"], credential: dotted("First-class TESL", "7 years"), intro: "Ms. Mira, holds a First Class Bachelor of Education (Hons) in Teaching English as a Second Language (TESL), and an impressive 7 years of teaching experience to school students. In addition to teaching, she has been actively engaged in evaluating, editing, and publishing content to well-known publishers in Malaysia.", video: "https://www.youtube.com/watch?v=N0LvXMzcpW8", src: "/assets/tutor-mira.webp", w: 484, h: 800 },
@@ -637,11 +637,4 @@ export const parentsPage = {
   },
   steps: { id: "how-tuition-works", title: "How tuition works.", items: joinSteps },
   faq: baParentsFaq,
-  contact: {
-    id: "talk",
-    title: "Talk to us.",
-    body: "Ask about classes, plans or your child’s form on WhatsApp, or write to us.",
-    whatsapp: "Chat on WhatsApp",
-    form: "Write to us",
-  },
 } as const;

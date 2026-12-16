@@ -33,7 +33,7 @@ const wash = (subject: string) => ({ backgroundColor: `color-mix(in srgb, var(--
 function Cutout({ tutor }: { tutor: string }) {
   const photo = photos.get(slugOf(tutor));
   if (!photo) return <Mascot mood="wave" outfit="school" follow decorative className="absolute bottom-2 right-1 w-[78%]" />;
-  return <Image src={photo.src} alt="" width={photo.w} height={photo.h} sizes="240px" className="absolute bottom-0 right-[4%] h-[112%] w-auto max-w-none" />;
+  return <Image src={photo.src} alt="" width={photo.w} height={photo.h} sizes="240px" className="absolute bottom-0 right-[4%] h-auto max-h-[112%] w-full object-contain object-bottom sm:h-[112%] sm:max-h-none sm:w-auto sm:max-w-none" />;
 }
 
 /**
@@ -83,11 +83,11 @@ export function Tonight({ className }: { className?: string }) {
               style={wash(lead.subject)}
               className="relative min-h-[17rem] rounded-3xl p-5 sm:min-h-[19rem] sm:p-7"
             >
-              <motion.div initial={{ y: 28 * travel }} animate={{ y: 0 }} transition={{ duration: 0.7, ease: easeOutExpo }} className={cx("pointer-events-none absolute inset-y-0 right-0 w-[48%]", !ready && "invisible")}>
+              <motion.div initial={{ y: 28 * travel }} animate={{ y: 0 }} transition={{ duration: 0.7, ease: easeOutExpo }} className={cx("pointer-events-none absolute inset-y-0 right-0 w-[40%] sm:w-[48%]", !ready && "invisible")}>
                 <Cutout tutor={lead.tutor} />
               </motion.div>
 
-              <div className={cx("relative max-w-[60%]", !ready && "invisible")}>
+              <div className={cx("relative max-w-[58%] sm:max-w-[60%]", !ready && "invisible")}>
                 <p className="inline-flex items-center gap-2 rounded-full bg-paper px-3 py-1.5 text-caption font-extrabold uppercase tracking-[0.06em] text-forest">
                   {shown?.kind === "live" ? (
                     <>

@@ -15,6 +15,11 @@ export const q17 = {
     { key: "D", ms: "Kompleks", en: "Complex" },
   ],
   answer: "D",
+  /* Written for the site from the answer key: the app's own Q17 explanation is not on file. */
+  why: {
+    ms: "Bakteriofaj mempunyai kepala polihedral dan ekor heliks, jadi bentuknya kompleks.",
+    en: "A bacteriophage has a polyhedral head and a helical tail, so its shape is complex.",
+  },
   startingPoints: 358,
   reward: 10,
 } as const;

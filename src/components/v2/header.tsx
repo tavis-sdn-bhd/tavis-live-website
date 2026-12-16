@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { type ComponentType, type RefObject, type SVGProps, useEffect, useId, useRef, useState } from "react";
 import { hero as home, links } from "@/lib/content";
 import { type DesignId, type PagePath, navOf } from "@/lib/site";
-import { BookOpen, Brain, CaretRight, Check, Gift, Newspaper, PlayCircle, SealCheck, Student } from "../icons";
+import { BookOpen, Brain, CaretRight, ChatCircle, Check, Gift, Newspaper, PlayCircle, SealCheck, Student } from "../icons";
 import { easeOutExpo, exitAfter } from "../motion";
 import { NewTab, cx } from "../ui";
 import { GetButton } from "./get-button";
@@ -42,11 +42,12 @@ const pageTiles: Partial<Record<PagePath | "/blog", { icon: ComponentType<SVGPro
   "/parents": { icon: SealCheck, fill: "bg-sun text-forest" },
   "/blog": { icon: Newspaper, fill: "bg-sky-ink text-white" },
   "/about": { icon: BookOpen, fill: "bg-brand text-forest" },
+  "/contact": { icon: ChatCircle, fill: "bg-sun text-forest" },
 };
 
-/** The pages the bar lists on wide screens: the student's way in, the parents', and who is behind Tavis. The rest
-    (tutors, the blog) are a step away: in the menu, the footer and the pages that lead to them. */
-const barPages: readonly PagePath[] = ["/question-universe", "/rewards", "/online-tuition", "/parents", "/about"];
+/** The pages the bar lists on wide screens: every page the menu has but Contact, which the footer carries. Keyed by
+    path like `pageTiles`, so the port's blog is listed. */
+const barPages: readonly (PagePath | "/blog")[] = ["/question-universe", "/rewards", "/online-tuition", "/tutors", "/parents", "/blog", "/about"];
 
 /** The header's Get Tavis label, split before its last word so a narrow bar can drop it ("free"). A label longer than
     English's ("Muat turun percuma") needs a wider bar before its last word fits. From xl the page list takes the room,
