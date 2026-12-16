@@ -1,11 +1,13 @@
 ---
 import { Image, PortableText } from "emdash/ui";
 import { cx } from "@/components/ui";
-import { chunky } from "@/components/v2/ui";
+import { buttonClass, chunky } from "@/components/v2/ui";
 import { type BlogPost, formatDate, indexHref, postHref, postSlug, readingMinutes } from "@/lib/blog";
+import { hrefIn } from "@/lib/site";
 
-/** A post: back to the index, its date and reading time, the title, the cover, the body at a reading measure, then the
-    posts either side of it. Built with the site; the body is the post's Portable Text, set by `.article-body`. */
+/** A post: back to the index, its date and reading time, the title, the cover, the body at a reading measure, a way
+    into Tavis itself, then the posts either side of it. Built with the site; the body is the post's Portable Text, set
+    by `.article-body`. The way in is an aside, not a section: a section would turn on BA's desktop one-screen layout. */
 type Props = { post: BlogPost; newer: BlogPost | null; older: BlogPost | null };
 
 const { post, newer, older } = Astro.props;
@@ -49,9 +51,17 @@ const neighbours = [
 
   <footer class="shell mt-14 pb-[clamp(4rem,2.5rem+6vw,7rem)] sm:mt-20">
     <div class="mx-auto max-w-[42rem] border-t-2 border-line pt-10">
+      <aside aria-labelledby="next-step" class="rounded-3xl border-2 border-b-4 border-mint-deep bg-mint p-6 sm:p-8">
+        <h2 id="next-step" class="font-display text-[1.375rem] leading-tight text-forest">Put it into practice.</h2>
+        <p class="mt-2 font-semibold text-muted">Free practice questions for Form 1–5, or live evening classes with Tavis tutors.</p>
+        <div class="mt-5 flex flex-wrap gap-3 max-sm:grid">
+          <a href={hrefIn("ba", "/question-universe")} class={buttonClass({})}>Practise free</a>
+          <a href={hrefIn("ba", "/online-tuition")} class={buttonClass({ tone: "white" })}>See online tuition</a>
+        </div>
+      </aside>
       {
         neighbours.length > 0 && (
-          <nav aria-label="More posts">
+          <nav aria-label="More posts" class="mt-10">
             <ul class="grid gap-4 sm:grid-cols-2">
               {neighbours.map((n) => (
                 <li class={cx("flex", n.rel === "next" && neighbours.length === 1 && "sm:col-start-2")}>
