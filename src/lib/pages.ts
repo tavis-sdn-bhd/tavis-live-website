@@ -251,7 +251,7 @@ export const aboutPage = {
   founder: {
     title: "Meet our co-founder.",
     name: ["Dr Nurul Suhada", "Mazalan"],
-    image: { src: "/assets/dr-suhada.webp", alt: "Dr Nurul Suhada Mazalan, Tavis co-founder", w: 534, h: 949 },
+    image: { src: "/assets/tutor-sue-dino.webp", alt: "Dr Nurul Suhada Mazalan, Tavis co-founder", w: 520, h: 800 },
     /* Her bio as Tavis sent it in November 2026, in three parts so her belief can stand apart as the callout. Three
        edits for grammar: "co-founder" in lower case, "TAVIS" as "Tavis", and a comma before "where". */
     bio: {
