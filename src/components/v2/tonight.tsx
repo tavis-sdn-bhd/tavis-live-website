@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { Image } from "@/components/image";
 import { useContext, useId, useState } from "react";
 import { minutes, tuitionPage, type Form, type Slot } from "@/lib/pages";
-import { nextClass } from "@/lib/tonight";
+import { isClosed, nextClass } from "@/lib/tonight";
 import { dayNames as days, slugOf } from "@/lib/tutors";
 import { useMalaysiaNow } from "@/lib/use-malaysia-now";
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
@@ -43,7 +43,7 @@ function Cutout({ tutor }: { tutor: string }) {
  */
 export function Tonight({ className }: { className?: string }) {
   const id = useId();
-  const { weeks } = useContext(TimetableContext);
+  const { weeks, closed } = useContext(TimetableContext);
   const [form, setForm] = useState<Form>(5);
   const [picked, setPicked] = useState<number | null>(null);
   const now = useMalaysiaNow();
@@ -51,12 +51,13 @@ export function Tonight({ className }: { className?: string }) {
   const travel = usePrefersReducedMotion() ? 0 : 1;
 
   const week = weeks[form];
-  const next = now && nextClass(week, now);
+  const next = now && nextClass(week, now, closed);
   const shown = picked === null ? next : null;
   const day = picked ?? next?.day ?? 0;
   const classes: readonly Slot[] = week[day] ?? [];
   const lead = shown?.slot ?? classes[0];
   const today = now && now.day < 5 ? now.day : null;
+  const holiday = now !== null && now.day < 5 && isClosed(closed, now);
   const ready = now !== null;
 
   function choose(f: Form) {
@@ -70,6 +71,7 @@ export function Tonight({ className }: { className?: string }) {
         <p className="label text-muted">Live classes</p>
         <FormTabs id={id} form={form} onChange={choose} />
       </div>
+      {holiday && <p className="mt-3 px-1 text-body-sm font-bold text-forest">No classes today. It’s a public holiday.</p>}
 
       <div id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-tab-${form}`} className="mt-10">
         <AnimatePresence mode="popLayout" initial={false}>

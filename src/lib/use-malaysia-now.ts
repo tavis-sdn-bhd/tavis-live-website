@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { everyMinute, malaysiaNow, type ClockHost, type Moment } from "./tonight";
+import { everyMinute, malaysiaMinutes, momentAt, type ClockHost, type Moment } from "./tonight";
 
 const browser: ClockHost = {
   now: () => Date.now(),
@@ -21,15 +21,12 @@ const browser: ClockHost = {
   },
 };
 
-/* The clock as minutes into the Malaysian week: a number, so React can compare snapshots, read on each minute. */
+/* The clock as a count of Malaysian minutes: a number, so React can compare snapshots, read on each minute. */
 const subscribe = (tick: () => void) => everyMinute(tick, browser);
-const readClock = () => {
-  const { day, minute } = malaysiaNow();
-  return day * 1440 + minute;
-};
+const readClock = () => malaysiaMinutes(Date.now());
 
 /** The time in Kuala Lumpur, updated as each minute starts. Null until the browser has read it: static HTML can't know it. */
 export function useMalaysiaNow(): Moment | null {
   const clock = useSyncExternalStore(subscribe, readClock, () => null);
-  return clock === null ? null : { day: Math.floor(clock / 1440), minute: clock % 1440 };
+  return clock === null ? null : momentAt(clock);
 }

@@ -193,7 +193,7 @@ export const tuitionPage = {
     id: "tutors",
     title: "Meet the tutors",
     accent: "behind your progress.",
-    body: "Examiners, module writers and experienced teachers.",
+    body: "Module writers and experienced teachers.",
     list: tutors,
   },
   timetable: {
@@ -363,28 +363,28 @@ export const timetable2027 = {
   } satisfies Record<1 | 2 | 3 | 4 | 5, Week>,
   holidays: [
     [
-      { date: "8 Mac", name: "Hari Raya Aidilfitri" },
-      { date: "17 Mei", name: "Hari Raya Aidiladha" },
-      { date: "7 Jun", name: "Hari Kelahiran YDPA" },
+      { date: "8 Mac", iso: "2027-03-08", name: "Hari Raya Aidilfitri" },
+      { date: "17 Mei", iso: "2027-05-17", name: "Hari Raya Aidiladha" },
+      { date: "7 Jun", iso: "2027-06-07", name: "Hari Kelahiran YDPA" },
     ],
     [
-      { date: "9 Mac", name: "Hari Raya Aidilfitri" },
-      { date: "8 Jun", name: "Cuti Ganti" },
-      { date: "31 Ogos", name: "Hari Kemerdekaan" },
+      { date: "9 Mac", iso: "2027-03-09", name: "Hari Raya Aidilfitri" },
+      { date: "8 Jun", iso: "2027-06-08", name: "Cuti Ganti" },
+      { date: "31 Ogos", iso: "2027-08-31", name: "Hari Kemerdekaan" },
     ],
     [
-      { date: "24 Feb", name: "Nuzul Al-Quran" },
-      { date: "10 Mac", name: "Hari Raya Aidilfitri" },
+      { date: "24 Feb", iso: "2027-02-24", name: "Nuzul Al-Quran" },
+      { date: "10 Mac", iso: "2027-03-10", name: "Hari Raya Aidilfitri" },
     ],
     [
-      { date: "11 Mac", name: "Hari Raya Aidilfitri" },
-      { date: "20 Mei", name: "Wesak" },
-      { date: "16 Sep", name: "Hari Malaysia" },
+      { date: "11 Mac", iso: "2027-03-11", name: "Hari Raya Aidilfitri" },
+      { date: "20 Mei", iso: "2027-05-20", name: "Wesak" },
+      { date: "16 Sep", iso: "2027-09-16", name: "Hari Malaysia" },
     ],
     [
-      { date: "22 Jan", name: "Thaipusam" },
-      { date: "12 Mac", name: "Hari Raya Aidilfitri" },
-      { date: "21 Mei", name: "Cuti" },
+      { date: "22 Jan", iso: "2027-01-22", name: "Thaipusam" },
+      { date: "12 Mac", iso: "2027-03-12", name: "Hari Raya Aidilfitri" },
+      { date: "21 Mei", iso: "2027-05-21", name: "Cuti" },
     ],
   ],
 } as const;
@@ -410,10 +410,11 @@ export const weekByForm = Object.fromEntries(
 
 export type Holiday = { readonly date: string; readonly name: string };
 
-/** What the timetable grid draws: each form's week, each day in time order, and each weekday's holidays. */
-export type Timetable = { readonly weeks: Record<Form, Slot[][]>; readonly holidays: readonly (readonly Holiday[])[] };
+/** What the timetable grid draws: each form's week, each day in time order, and each weekday's holidays. `closed` is
+    every holiday's full date ("2027-03-08"), so the live class cards show no class on it. */
+export type Timetable = { readonly weeks: Record<Form, Slot[][]>; readonly holidays: readonly (readonly Holiday[])[]; readonly closed: readonly string[] };
 
-export const timetable: Timetable = { weeks: weekByForm, holidays: timetable2027.holidays };
+export const timetable: Timetable = { weeks: weekByForm, holidays: timetable2027.holidays, closed: timetable2027.holidays.flat().map((h) => h.iso) };
 
 const upcomingSlot = timetable2027.forms[5][1][0];
 if (!upcomingSlot) throw new Error("timetable2027: F5 Selasa has no first class");
@@ -561,7 +562,7 @@ export const baTuition = {
       { feature: "Learning Cards for revision", free: true, tuition: true },
       { feature: "Points, real rewards and your own avatar", free: true, tuition: true },
       { feature: "Live evening classes in every subject for your form", free: false, tuition: true },
-      { feature: "Experienced Malaysian teachers, including examiners and module writers", free: false, tuition: true },
+      { feature: "Experienced Malaysian teachers, including module writers", free: false, tuition: true },
       { feature: "Every class recorded to rewatch", free: false, tuition: true },
       { feature: "Points for attending classes", free: false, tuition: true },
       { feature: "A weekly progress report emailed to parents", free: false, tuition: true },

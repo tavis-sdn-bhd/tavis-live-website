@@ -32,7 +32,7 @@ The order of the classes doesn't matter: the site sorts each day by start time. 
 2. Type the holiday's name in Malay, for example `Hari Raya Aidilfitri`, and pick the date. Leave the time at 12:00 am.
 3. Select **Publish**.
 
-The timetable shows a holiday under its weekday. Holidays on a Saturday or Sunday don't show. Delete last year's holidays when you add the new year's.
+The timetable shows a holiday under its weekday, and the site shows no live class on that date. Only add days without classes. Holidays on a Saturday or Sunday don't show. Delete last year's holidays when you add the new year's.
 
 ## Signing in
 

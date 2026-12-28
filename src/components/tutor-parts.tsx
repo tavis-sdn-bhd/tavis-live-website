@@ -1,7 +1,7 @@
 "use client";
 
 import { Image } from "@/components/image";
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { formRange } from "@/lib/content";
 import { credentialDot, forms, type Form } from "@/lib/pages";
 import { nextClass, type Moment } from "@/lib/tonight";
@@ -10,6 +10,7 @@ import { DesignLink } from "./design-link";
 import { Play } from "./icons";
 import { Mascot } from "./mascot";
 import { subjectDot, subjectKey, subjectLang, type SubjectKey } from "./subject";
+import { TimetableContext } from "./timetable-grid";
 import { cx } from "./ui";
 import { chunky } from "./v2/ui";
 
@@ -58,7 +59,8 @@ export function Subjects({ names, className }: { names: readonly string[]; class
  * "Tonight" and its start before one later today. Nothing until the clock is read.
  */
 export function Status({ lessons, now }: { lessons: readonly Lesson[]; now: Moment | null }) {
-  const next = now && nextClass(weekOf(lessons), now);
+  const { closed } = useContext(TimetableContext);
+  const next = now && nextClass(weekOf(lessons), now, closed);
   if (!next || next.kind === "later") return null;
   const live = next.kind === "live";
   return (
@@ -146,7 +148,8 @@ export function TutorCard({ tutor, form, now }: { tutor: RosterTutor; form: Form
 
 /** Every class a tutor runs in the week, by form, with the one running now or next today marked. */
 export function Week({ lessons, now }: { lessons: readonly Lesson[]; now: Moment | null }) {
-  const next = now && nextClass(weekOf(lessons), now);
+  const { closed } = useContext(TimetableContext);
+  const next = now && nextClass(weekOf(lessons), now, closed);
   const marked = next && next.kind !== "later" ? next : null;
   const byForm = forms.flatMap((form) => {
     const own = lessons.filter((l) => l.form === form);

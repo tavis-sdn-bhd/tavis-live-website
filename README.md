@@ -117,7 +117,7 @@ Tavis's staff work in the admin at `/_emdash/admin`. `docs/editing-guide.md` is 
 
 - **Blog posts** (`posts`), the blog.
 - **Timetable** (`timetable`), one entry per form, `Form 1` to `Form 5`, each with a list of classes for every weekday: subject, tutor, start and end. The subjects and times are fixed lists in the seed.
-- **Public holidays** (`holidays`), each a name and a date. The timetable shows a weekday holiday under its day, labelled the Malay way ("8 Mac").
+- **Public holidays** (`holidays`), each a name and a date. The timetable shows a weekday holiday under its day, labelled the Malay way ("8 Mac"), and the live class cards on the home and tutor pages show no class on it.
 
 `src/pages/online-tuition.astro` reads the timetable and holidays when the page is built (`src/lib/timetable-data.ts`) and hands them to the shared timetable grid through `TimetableContext`. A form with no published entry keeps its week from `timetable2027` in `src/lib/pages.ts`, and so does the whole grid while the collection is empty. The phone mock-up's upcoming class and the subject lists on other pages stay on `timetable2027`.
 
@@ -218,7 +218,7 @@ What an AI agent can read, besides the pages themselves:
 - **Structured data.** The Organization in `src/components/structured-data.tsx` has a description and `knowsAbout`, the products in the pages' own words.
 - **`/contact`**, and `/privacy` and `/terms`, which redirect to the app's legal pages.
 
-`pnpm test` runs the unit tests for the `Accept` header parsing and the Markdown conversion. `pnpm site:check` checks all of the above on a running site.
+`pnpm test` runs the unit tests for the `Accept` header parsing, the Markdown conversion and the live class card's holidays. `pnpm site:check` checks all of the above on a running site.
 
 ## Monitoring
 
@@ -231,7 +231,7 @@ What an AI agent can read, besides the pages themselves:
 `tavis.live` has served this Worker since 11 December 2026, and its pages no longer send `noindex` (only `/get` does, which only forwards phones to their store). What is left:
 
 1. Remove `tavis.live` and `www.tavis.live` from the Webflow project's custom domains. Webflow hosts on Cloudflare, and until then it still holds the hostnames' certificate.
-2. Submit both sitemaps in Google Search Console: `/sitemap.xml` (EmDash's, the blog's posts) and `/sitemap-pages.xml` (the site's pages in both languages). EmDash serves `/robots.txt` and names only its own. To name both, add `Sitemap: https://www.tavis.live/sitemap-pages.xml` under the admin's SEO settings, and EmDash appends its own line.
+2. Submit both sitemaps in Google Search Console: `/sitemap.xml` (EmDash's, the blog's posts) and `/sitemap-pages.xml` (the site's pages in both languages). `public/robots.txt` names both. It is a static file, so it answers before EmDash's own `/robots.txt`, and the robots.txt box in the admin's SEO settings has no effect.
 3. Set up form emails (Contact form, above).
 
 The blog's images are resized: `image.domains` in `astro.config.mjs` lists `www.tavis.live`, so the build fetches each post's image from there and writes it at several widths as static files, and each post's share image as a JPEG at most 1200 px wide (`src/pages/blog/[slug].astro`). A phone no longer downloads the uploads (603 kB on average), and the images no longer pass through the Worker. The build needs `www.tavis.live` to serve this Worker.

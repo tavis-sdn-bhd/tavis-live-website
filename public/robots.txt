@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+# The admin and its API
+Disallow: /_emdash/
+
+Sitemap: https://www.tavis.live/sitemap.xml
+Sitemap: https://www.tavis.live/sitemap-pages.xml

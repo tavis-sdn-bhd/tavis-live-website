@@ -189,7 +189,7 @@ export const faq = {
     },
     {
       q: "Who are the teachers?",
-      a: "Experienced Malaysian teachers, including a Sejarah examiner with 25 years in the classroom and writers of KSSM science modules.",
+      a: "Experienced Malaysian teachers, including writers of KSSM science modules.",
       link: { label: "Meet the tutors", href: "/online-tuition#tutors" },
     },
     {
