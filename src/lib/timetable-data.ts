@@ -41,7 +41,7 @@ export async function loadTimetable(): Promise<Timetable> {
     );
   }
 
-  if (holidays.entries.length === 0) return { weeks, holidays: timetable.holidays };
+  if (holidays.entries.length === 0) return { weeks, holidays: timetable.holidays, closed: timetable.closed };
   const byDay: Holiday[][] = weekdays.map(() => []);
   const dated = holidays.entries
     .map((entry) => ({ name: String(entry.data.title ?? "").trim(), date: new Date(entry.data.date) }))
@@ -52,5 +52,5 @@ export async function loadTimetable(): Promise<Timetable> {
     if (weekday !== null) byDay[weekday]!.push({ date: label, name: holiday.name });
   }
 
-  return { weeks, holidays: byDay };
+  return { weeks, holidays: byDay, closed: dated.map((h) => holidayDate(h.date).iso) };
 }

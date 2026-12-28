@@ -5,7 +5,7 @@ import { loadTimetable } from "@/lib/timetable-data";
 import { roster, tutorHref } from "@/lib/tutors";
 
 // EmDash's /sitemap.xml lists only the blog's posts, from D1. This lists the site's own pages in both languages.
-// Submit both to Google Search Console; EmDash's /robots.txt names the posts' one (README, Launch).
+// public/robots.txt names both; submit both to Google Search Console (README, Launch).
 export const prerender = true;
 
 export const GET: APIRoute = async () => {
