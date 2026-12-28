@@ -10,6 +10,7 @@ import { minutes, upcomingClass, timetable2027, weekByForm } from "@/lib/pages";
 import { learningCard as card, optionState, q6, q17, q17Answer, type OptionKey } from "@/lib/questions";
 import { Bacteriophage } from "../bacteriophage";
 import { NormalFlora } from "../normal-flora";
+import { nextClassDate } from "./class-date";
 import { SubjectArt, type ArtSubject } from "./subject-art";
 import { Coin } from "../coin";
 import { Count } from "../stageshow/motion/Count";
@@ -242,24 +243,12 @@ function Tile({ color, title, icon, onClick }: { color: string; title: string; i
 
 /* Timetable days start at Isnin (0); Date#getUTCDay starts at Sunday (0). */
 const classWeekday = weekByForm[upcomingClass.form].findIndex((day) => day.includes(upcomingClass.slot)) + 1;
-/* Malaysia keeps UTC+8 all year, so shifted UTC fields read as Malaysian wall-clock time. */
-const MYT = 8 * 3_600_000;
-const two = (n: number) => String(n).padStart(2, "0");
+const classMinute = minutes(upcomingClass.slot.start);
 
-/** "DD/MM/YYYY, 6:00 PM" for the upcoming class's next start after `now`, in Malaysian time. */
-function nextClassDate(now: number) {
-  const wall = new Date(now + MYT);
-  const day = new Date(Date.UTC(wall.getUTCFullYear(), wall.getUTCMonth(), wall.getUTCDate()));
-  day.setUTCDate(day.getUTCDate() + ((classWeekday - wall.getUTCDay() + 7) % 7));
-  const { start } = upcomingClass.slot;
-  if (day.getTime() + minutes(start) * 60_000 <= wall.getTime()) day.setUTCDate(day.getUTCDate() + 7);
-  const time = start.replace(".", ":").replace(/(am|pm)$/, (m) => ` ${m.toUpperCase()}`);
-  return `${two(day.getUTCDate())}/${two(day.getUTCMonth() + 1)}/${day.getUTCFullYear()}, ${time}`;
-}
-
-/** Read from the visitor's clock after hydration; null in the static HTML, which would otherwise carry its build date. */
+/** Read from the visitor's clock after hydration; null in the static HTML, which would otherwise carry its build date
+    (`data-class` lets tavis.live's page script write it there). */
 function useNextClassDate() {
-  return useClientValue(() => nextClassDate(Date.now()), null);
+  return useClientValue(() => nextClassDate(Date.now(), classWeekday, classMinute), null);
 }
 
 export function HomeScreen() {
@@ -312,7 +301,7 @@ export function HomeScreen() {
               <span aria-hidden="true" className="block text-app-ink/50">
                 ›
               </span>
-              <span className="mt-3 block text-[13px] text-app-ink">{date ?? "\u00a0"}</span>
+              <span data-class={`${classWeekday} ${classMinute}`} className="mt-3 block text-[13px] text-app-ink">{date ?? "\u00a0"}</span>
             </span>
           </span>
         </Press>
@@ -343,7 +332,7 @@ export function HomeScreen() {
           <Tile color={tile.materials} title="Learning Materials" icon={tileIcons.materials} onClick={() => go("cards")} />
         </div>
         <div className="relative h-[150px] overflow-hidden rounded-[22px] bg-forest-soft">
-          <Image src="/assets/tuition-team-sm.webp" alt="The Tavis teaching team" width={480} height={256} loading="eager" sizes="240px" className="absolute bottom-0 left-1/2 h-[118px] w-auto max-w-none -translate-x-1/2" />
+          <Image src="/assets/tuition-team-sm.webp" alt="The Tavis teaching team" width={480} height={256} sizes="240px" className="absolute bottom-0 left-1/2 h-[118px] w-auto max-w-none -translate-x-1/2" />
           <p lang="ms" className="absolute left-4 top-3 font-display text-[19px] italic text-white">
             Selamat Kembali
           </p>

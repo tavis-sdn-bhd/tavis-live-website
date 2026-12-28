@@ -1,16 +1,13 @@
-"use client";
-
+import type { CSSProperties } from "react";
 import { Image } from "@/components/image";
-import { motion, useMotionTemplate, useMotionValueEvent, useScroll, useTransform, type MotionValue } from "motion/react";
-import { useRef, useState, type CSSProperties, type RefObject } from "react";
 import type { Screen } from "@/lib/content";
-import { DigitRoll } from "../digit-roll";
 import { Star4 } from "../icons";
 import { Mascot } from "../mascot";
 import { Phone } from "../phone";
 import { cx } from "../ui";
 import { BurstStage, type Piece } from "./art";
 import { TaviDisc } from "./hero";
+import { placeOf } from "./story-place";
 import { Headline, ledgeFills } from "./ui";
 
 type Year = {
@@ -23,8 +20,9 @@ type Year = {
    at a time: a green fuse runs along a path of year badges with Tavi riding its tip, and as it reaches each badge the
    badge fills, the big year rolls over and that year's photo deals onto the deck. Everywhere else it is a reel: the
    photos in a row to swipe a year at a time, the next one peeking in, over the same path, which follows the swipe.
-   CSS picks the form, so server HTML has both and nothing swaps on hydration; the other is not displayed, so assistive
-   tech meets one list. */
+   CSS picks the form, so the page has both and nothing swaps; the other is not displayed, so assistive tech meets one
+   list. The page is drawn at the first year, and src/runtime/story.ts walks it from there: it says where each card,
+   badge and digit now stands, in attributes, and the classes here say what that looks like. */
 
 /** Where each photo lands in the hero, in % of its square stage: two above Tavi, two beside him. */
 const snapshotSpots = [
@@ -67,61 +65,64 @@ type StoryProps = { title: string; years: readonly Year[]; end: string; screen: 
 
 /** The journey section: the pinned deck on a laptop with motion allowed, the reel everywhere else. Pinned, the
     section is a screen plus a screen of scroll for each year, so one PageDown or Space never passes a whole year. Set
-    in CSS, so server HTML already has its height and nothing jumps on hydration. */
+    in CSS, so the page has its height from the start and nothing jumps. */
 export function Story(props: StoryProps) {
-  const ref = useRef<HTMLElement>(null);
   const height = { "--years": `${props.years.length}` } as CSSProperties;
   return (
-    <section ref={ref} id="journey" data-screen="own" style={height} className="relative lg:motion-safe:h-[calc((var(--years)+1)*100svh)]">
-      <Deck section={ref} {...props} />
+    <section id="journey" data-screen="own" style={height} className="relative lg:motion-safe:h-[calc((var(--years)+1)*100svh)]">
+      <Deck {...props} />
       <Reel {...props} />
     </section>
   );
 }
 
-/** Each card's place in the deck, by how far its year is from the one on show: on top, the next one peeking out on
-    the right, the two before it tucked behind on the left, the rest out of sight. Swapping places transitions on a
-    slight overshoot, the curve the scenes land on. */
-function pose(offset: number) {
-  if (offset === 0) return "z-30";
-  if (offset === 1) return "z-20 translate-x-[16%] rotate-[7deg] scale-[0.86]";
-  if (offset > 1) return "z-10 translate-x-[30%] rotate-[12deg] scale-[0.78] opacity-0";
-  if (offset === -1) return "z-20 -translate-x-[8%] -translate-y-[6%] -rotate-[6deg] scale-[0.92]";
-  if (offset === -2) return "z-10 -translate-x-[13%] -translate-y-[10%] rotate-[3deg] scale-[0.85]";
-  return "z-0 -translate-x-[13%] -translate-y-[10%] rotate-[3deg] scale-[0.85] opacity-0";
+/** Where a year's card stands in the deck (`placeOf`, story-place.ts): on top, the next one peeking out on the right, the
+    two before it tucked behind on the left, the rest out of sight. Swapping places transitions on a slight overshoot,
+    the curve the scenes land on. */
+const places = cx(
+  "data-[place=now]:z-30",
+  "data-[place=next]:z-20 data-[place=next]:translate-x-[16%] data-[place=next]:rotate-[7deg] data-[place=next]:scale-[0.86]",
+  "data-[place=later]:z-10 data-[place=later]:translate-x-[30%] data-[place=later]:rotate-[12deg] data-[place=later]:scale-[0.78] data-[place=later]:opacity-0",
+  "data-[place=last]:z-20 data-[place=last]:-translate-x-[8%] data-[place=last]:-translate-y-[6%] data-[place=last]:-rotate-[6deg] data-[place=last]:scale-[0.92]",
+  "data-[place=before]:z-10 data-[place=before]:-translate-x-[13%] data-[place=before]:-translate-y-[10%] data-[place=before]:rotate-[3deg] data-[place=before]:scale-[0.85]",
+  "data-[place=gone]:z-0 data-[place=gone]:-translate-x-[13%] data-[place=gone]:-translate-y-[10%] data-[place=gone]:rotate-[3deg] data-[place=gone]:scale-[0.85] data-[place=gone]:opacity-0",
+);
+
+/** The big year, each digit a strip of 0 to 9 that rolls to its row as `--digit` changes. */
+function YearRoll({ year }: { year: string }) {
+  return (
+    <span className="nums relative inline-flex">
+      {[...year].map((digit, i) => (
+        <span key={i} className="relative inline-block h-[1em] w-[1ch] overflow-hidden leading-none">
+          <span
+            data-digit
+            style={{ "--digit": digit } as CSSProperties}
+            className="absolute inset-x-0 top-0 flex translate-y-[calc(var(--digit)*-1em)] flex-col transition-[translate] duration-500 ease-out-expo"
+          >
+            {[..."0123456789"].map((d) => (
+              <span key={d} className="block h-[1em] leading-none">
+                {d}
+              </span>
+            ))}
+          </span>
+        </span>
+      ))}
+    </span>
+  );
 }
 
 /** The pinned form. The page's scroll through the section is cut in one part per year: the fuse leaves a badge as
     its part begins and reaches the next one as that part ends, which is when the year changes; through the last part
     it rests on the last badge. */
-function Deck({ section, title, years, end, screen }: StoryProps & { section: RefObject<HTMLElement | null> }) {
-  const count = years.length;
-  const last = Math.max(1, count - 1);
-  const [current, setCurrent] = useState(0);
-  const { scrollYProgress } = useScroll({ target: section, offset: ["start start", "end end"] });
-  useMotionValueEvent(scrollYProgress, "change", (p) => setCurrent(Math.min(count - 1, Math.max(0, Math.floor(p * count)))));
-  const fill = useTransform(
-    scrollYProgress,
-    [...years.map((_, i) => i / count), 1],
-    [...years.map((_, i) => i / last), 1],
-  );
-
-  /** A badge scrolls the page to the start of its year, where the fuse has just reached it. */
-  const show = (i: number) => {
-    const el = section.current;
-    if (!el) return;
-    const top = el.getBoundingClientRect().top + window.scrollY;
-    window.scrollTo({ top: top + ((i + 0.08) / count) * (el.offsetHeight - window.innerHeight), behavior: "smooth" });
-  };
-
+function Deck({ title, years, end, screen }: StoryProps) {
   return (
     // The pinned frame is the screen below the sticky header (4.5rem and its 2px rule).
-    <div className="sticky top-0 hidden h-svh flex-col overflow-hidden pt-[4.625rem] lg:motion-safe:flex">
+    <div data-journey="deck" className="sticky top-0 hidden h-svh flex-col overflow-hidden pt-[4.625rem] lg:motion-safe:flex">
       <div className="shell grid flex-1 grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] items-center gap-16 py-[clamp(1rem,4svh,3rem)]">
         <div>
           <Headline title={title} />
           <p aria-hidden="true" className="mt-5 font-display text-[clamp(6rem,2rem+9vw,11rem)] leading-[0.9] tracking-[-0.03em] text-brand-ink">
-            <DigitRoll value={Number(years[current]?.year ?? 0)} format={String} />
+            <YearRoll year={years[0]?.year ?? ""} />
           </p>
         </div>
 
@@ -131,7 +132,9 @@ function Deck({ section, title, years, end, screen }: StoryProps & { section: Re
           {years.map((y, i) => (
             <li
               key={y.year}
-              className={cx("absolute inset-0 transition-[translate,rotate,scale,opacity] duration-700 ease-[cubic-bezier(0.34,1.4,0.64,1)]", pose(i - current))}
+              data-card={y.year}
+              data-place={placeOf(i)}
+              className={cx("absolute inset-0 transition-[translate,rotate,scale,opacity] duration-700 ease-[cubic-bezier(0.34,1.4,0.64,1)]", places)}
             >
               <p className="sr-only">{y.year}</p>
               <YearCard year={y} screen={screen} sizes="544px" fill />
@@ -141,7 +144,7 @@ function Deck({ section, title, years, end, screen }: StoryProps & { section: Re
       </div>
 
       <div className="shell pb-[clamp(2.75rem,7svh,4.5rem)] pt-[clamp(3.5rem,9svh,5rem)]">
-        <Path years={years} current={current} fill={fill} onPick={show} end={end} />
+        <Path years={years} end={end} />
       </div>
     </div>
   );
@@ -152,28 +155,15 @@ function Deck({ section, title, years, end, screen }: StoryProps & { section: Re
     a sideways overscroll stays in the row rather than paging the browser back. Slide width and the row's side
     padding are in units of the full-bleed wrapper, so the peeks reach the screen's edges. */
 function Reel({ title, years, end, screen }: StoryProps) {
-  const row = useRef<HTMLOListElement>(null);
-  const last = Math.max(1, years.length - 1);
-  const [current, setCurrent] = useState(0);
-  const { scrollXProgress } = useScroll({ container: row, axis: "x" });
-  useMotionValueEvent(scrollXProgress, "change", (p) => setCurrent(Math.min(last, Math.max(0, Math.round(p * last)))));
-
-  const show = (i: number) => {
-    const el = row.current;
-    if (!el) return;
-    const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
-    el.scrollTo({ left: (i / last) * (el.scrollWidth - el.clientWidth), behavior });
-  };
-
   return (
-    <div className="py-[clamp(4rem,2.5rem+5vw,7rem)] lg:motion-safe:hidden">
+    <div data-journey="reel" className="py-[clamp(4rem,2.5rem+5vw,7rem)] lg:motion-safe:hidden">
       <div className="shell text-center">
         <Headline title={title} />
       </div>
 
       <div className="@container mt-10 sm:mt-12">
         <ol
-          ref={row}
+          data-reel
           className="flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-[calc((100cqw-var(--slide))/2)] pb-2 [--slide:min(80cqw,34rem)] pointer-coarse:[scrollbar-width:none]"
         >
           {years.map((y, i) => (
@@ -188,7 +178,7 @@ function Reel({ title, years, end, screen }: StoryProps) {
       {/* As wide as a slide, so the first and last badges stand under the card's edges. */}
       <div className="@container mt-[4.5rem] sm:mt-24">
         <div className="mx-auto w-[var(--slide)] [--slide:min(80cqw,34rem)]">
-          <Path years={years} current={current} fill={scrollXProgress} onPick={show} />
+          <Path years={years} />
         </div>
       </div>
       <div className="mt-12 flex justify-center sm:mt-20">
@@ -218,50 +208,46 @@ function YearCard({ year, screen, sizes, fill }: { year: Year; screen: Screen; s
   );
 }
 
-type PathProps = { years: readonly Year[]; current: number; fill: MotionValue<number>; onPick: (i: number) => void; end?: string };
-
-/** The years as badges on a path, a green fuse filled to `fill` (0 to 1) with Tavi riding its tip. Each badge takes
+/** The years as badges on a path, a green fuse filled to `--fill` (0 to 1) with Tavi riding its tip. Each badge takes
     you to its year. Phones leave the years under the badges to the screen reader, as their slides carry them. Given
     `end`, the path runs on to the journey-continues pill. Pinned, it reaches the screen's bottom right corner when pinned, so the
     floating chat steps aside for it. */
-function Path({ years, current, fill, onPick, end }: PathProps) {
-  const ride = useMotionTemplate`calc(${fill} * 100cqw - 50%)`;
+function Path({ years, end }: { years: readonly Year[]; end?: string }) {
   // The line runs from the first badge's centre to the last one's: half a badge in from each end.
   const inset = "inset-x-[1.375rem] sm:inset-x-7";
   return (
-    <div data-chat-avoid className="flex items-center gap-4">
+    <div data-chat-avoid data-path className="group/path flex items-center gap-4">
       <div className="relative flex-1">
         <div className={cx("absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-line", inset)} />
-        <motion.div style={{ scaleX: fill }} className={cx("absolute top-1/2 h-1.5 origin-left -translate-y-1/2 rounded-full bg-brand", inset)} />
+        <div data-fuse style={{ scale: "var(--fill, 0) 1" }} className={cx("absolute top-1/2 h-1.5 origin-left -translate-y-1/2 rounded-full bg-brand", inset)} />
         {/* Tavi alone moves, by the fill times the line's length (100cqw of the line-long box he stands in), so nothing
             wider than him ever slides past the path's end and widens the page. */}
         <div className={cx("pointer-events-none absolute bottom-[calc(100%-0.25rem)] z-10 @container", inset)}>
-          <motion.div style={{ x: ride }} className="absolute bottom-0 left-0 w-14 sm:w-[4.5rem]">
-            <Mascot mood={current === years.length - 1 ? "cheer" : "swim"} decorative />
-          </motion.div>
+          <div data-fuse style={{ transform: "translateX(calc(var(--fill, 0) * 100cqw - 50%))" }} className="absolute bottom-0 left-0 w-14 sm:w-[4.5rem]">
+            <Mascot mood="swim" decorative className="group-data-arrived/path:hidden" />
+            <Mascot mood="cheer" decorative className="hidden group-data-arrived/path:block" />
+          </div>
         </div>
         <ol className="relative flex justify-between">
-          {years.map((y, i) => {
-            const reached = i <= current;
-            return (
-              <li key={y.year} className="relative">
-                <button
-                  type="button"
-                  aria-current={i === current ? "step" : undefined}
-                  onClick={() => onPick(i)}
-                  className={cx(
-                    "ledge grid size-11 place-items-center rounded-full sm:size-14",
-                    reached ? ledgeFills[i % ledgeFills.length] : "bg-line text-muted shadow-[0_6px_0_var(--color-line-strong)]",
-                  )}
-                >
-                  <Star4 className="size-4 sm:size-5" />
-                  <span className={cx("absolute left-1/2 top-full mt-3.5 -translate-x-1/2 font-display text-body-sm transition-colors duration-300 max-sm:sr-only", reached ? "text-forest" : "text-muted")}>
-                    {y.year}
-                  </span>
-                </button>
-              </li>
-            );
-          })}
+          {years.map((y, i) => (
+            <li key={y.year} className="relative">
+              <button
+                type="button"
+                data-ahead={i > 0 ? "" : undefined}
+                aria-current={i === 0 ? "step" : undefined}
+                className={cx(
+                  "ledge group/badge grid size-11 place-items-center rounded-full sm:size-14",
+                  ledgeFills[i % ledgeFills.length],
+                  "data-ahead:bg-line data-ahead:text-muted data-ahead:shadow-[0_6px_0_var(--color-line-strong)]",
+                )}
+              >
+                <Star4 className="size-4 sm:size-5" />
+                <span className="absolute left-1/2 top-full mt-3.5 -translate-x-1/2 font-display text-body-sm text-forest transition-colors duration-300 group-data-ahead/badge:text-muted max-sm:sr-only">
+                  {y.year}
+                </span>
+              </button>
+            </li>
+          ))}
         </ol>
       </div>
       {end && (

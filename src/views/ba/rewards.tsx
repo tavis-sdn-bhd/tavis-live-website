@@ -1,5 +1,5 @@
 import { island } from "@/components/island";
-import { AvatarStage } from "@/components/avatar-stage";
+import { AvatarStage } from "@/islands/avatar-stage";
 import { VoucherTicket } from "@/components/ticket";
 import { cx } from "@/components/ui";
 import { Floaters, Podium, Star, TreasureScene } from "@/components/v2/art";

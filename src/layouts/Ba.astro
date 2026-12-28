@@ -1,6 +1,7 @@
 ---
 import { routePath } from "@/lib/pathname";
 import "@fontsource-variable/figtree";
+import figtree from "@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2?url";
 // Blog posts set some words in italics; the browser fetches this face only on a page that shows one.
 import "@fontsource-variable/figtree/wght-italic.css";
 import "@/styles/globals.css";
@@ -48,6 +49,8 @@ const canonical = Astro.props.notFound ? null : (own?.canonical ?? siteUrl + rou
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#ffffff" />
     <title>{title}</title>
+    {/* Fetched with the page rather than after its CSS, so the words are drawn once, in their own face. */}
+    <link rel="preload" href={figtree} as="font" type="font/woff2" crossorigin />
     <meta name="description" content={description} />
     {/* Kept out of search: /get only forwards phones to their store. */}
     {page === "/get" && <meta name="robots" content="noindex, follow" />}
@@ -83,6 +86,13 @@ const canonical = Astro.props.notFound ? null : (own?.canonical ?? siteUrl + rou
     <link rel="apple-touch-icon" href="/apple-icon.png" />
     <!-- Applies a saved "Pause animations" choice before first paint, so CSS loops never start. -->
     <script is:inline>try{if(localStorage.getItem("tavis:motion")==="paused")document.documentElement.dataset.motion="paused"}catch(e){}</script>
+    {/* Fetches the page a link leads to when the visitor points at it or starts to press it, so it opens at once. Only the
+        page's HTML is fetched, and never /get, which sends phones to their store, or the CMS. */}
+    <script
+      is:inline
+      type="speculationrules"
+      set:html={JSON.stringify({ prefetch: [{ where: { and: [{ href_matches: "/*" }, { not: { href_matches: ["/get", "/_emdash/*", "/api/*"] } }] }, eagerness: "moderate" }] })}
+    />
     {/* Cloudflare Web Analytics on the tavis.live zone: visits and real visitors' Core Web Vitals, without cookies. Left
         out of dev so local visits aren't counted. */}
     {import.meta.env.PROD && (
@@ -97,10 +107,13 @@ const canonical = Astro.props.notFound ? null : (own?.canonical ?? siteUrl + rou
     >
       Skip to content
     </a>
-    <BaHeader client:load path={route} />
+    <BaHeader path={route} />
     <main id="main"><slot /></main>
-    <BaFooter client:visible path={route} />
-    <BaScrollCue client:load path={route} />
-    <BaChat client:idle path={route} />
+    <BaFooter path={route} />
+    <BaScrollCue path={route} />
+    <BaChat path={route} />
+    <script>
+      import "@/runtime/start";
+    </script>
   </body>
 </html>

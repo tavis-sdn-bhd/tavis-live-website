@@ -522,6 +522,14 @@ html[data-visitor="idle"] :is(.animate-float, .animate-spin-slow, .animate-bounc
   animation-play-state: paused;
 }
 
+/* A section far from the screen is not laid out or painted until it is near: the browser skips it, so a page appears, and
+   scrolls, for the cost of what is on screen. It holds about a screen's height until it is first drawn, then its own.
+   The hero is always drawn, and the pinned journey, whose height is its own CSS, sticks to the screen. */
+[data-design="ba"] :is(main > :is(section, [data-screen="group"]):not(#top, [data-screen="own"]), footer#contact) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 100svh;
+}
+
 /* Design BA on a laptop or desktop: each section is a screen. A section that fits fills the screen below the header,
    its content centred, unless it changes height when used (a FAQ answer opening, a filtered grid), where centring
    would move the control under the pointer. Marked with `data-screen`: "strip" passes between screens (the press row),

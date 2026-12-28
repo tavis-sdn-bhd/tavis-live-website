@@ -1,16 +1,11 @@
 import type { ReactNode } from "react";
+import { DEVICE } from "./device-size";
 
 /**
  * A realistic phone, drawn at true iPhone size (393 × 852 pt screen) so the app
  * inside has real proportions. `zoom` scales the whole device per breakpoint,
  * which keeps layout size and hit-testing correct without measuring.
  */
-
-const SCREEN = { w: 393, h: 852 } as const;
-const BEZEL = 12;
-
-/** The device's outer size: the screen plus its bezel each side. */
-export const DEVICE = { w: SCREEN.w + BEZEL * 2, h: SCREEN.h + BEZEL * 2 } as const;
 
 function StatusBar() {
   return (

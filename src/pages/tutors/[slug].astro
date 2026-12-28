@@ -20,5 +20,5 @@ const { timetable, slug, meta } = Astro.props;
 ---
 
 <Layout path="/tutors" meta={meta}>
-  <Page client:idle path={routePath(Astro.url)} timetable={timetable} slug={slug} />
+  <Page path={routePath(Astro.url)} timetable={timetable} slug={slug} />
 </Layout>

@@ -19,7 +19,7 @@ type BadgeProps = { linkClassName?: string; imageClassName: string };
 
 function AppStoreBadge({ linkClassName, imageClassName }: BadgeProps) {
   return (
-    <a href={links.appStore} className={cx(link, linkClassName)}>
+    <a data-badge="apple" href={links.appStore} className={cx(link, linkClassName)}>
       <Image src="/assets/badges/app-store-black-en.svg" alt="Download on the App Store" width={120} height={40} unoptimized className={cx("w-auto", imageClassName)} />
     </a>
   );

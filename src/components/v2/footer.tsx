@@ -1,6 +1,6 @@
 import { company, links } from "@/lib/content";
 import { type DesignId, deckOf, navOf } from "@/lib/site";
-import { ContactForm } from "../contact-form";
+import { ContactForm } from "@/islands/contact-form";
 import { DesignLink } from "../design-link";
 import { PauseMotionToggle } from "../motion-pause";
 import { Envelope, Facebook, Instagram, PaperPlaneTilt, TikTok, WhatsApp, YouTube } from "../icons";

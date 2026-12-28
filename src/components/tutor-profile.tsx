@@ -4,12 +4,12 @@ import { useContext, useMemo } from "react";
 import { whatsappWith } from "@/lib/content";
 import { forms } from "@/lib/pages";
 import { relatedTutors, roster } from "@/lib/tutors";
-import { useMalaysiaNow } from "@/lib/use-malaysia-now";
 import { DesignLink } from "./design-link";
 import { ArrowLeft } from "./icons";
 import { subjectKey } from "./subject";
 import { TimetableContext } from "./timetable-grid";
-import { Portrait, Status, Subjects, TutorCard, VideoPreview, Week, field } from "./tutor-parts";
+import { Status, VideoPreview, Week } from "@/islands/tutor";
+import { Portrait, Subjects, TutorCard, field } from "./tutor-parts";
 import { cx } from "./ui";
 import { Button, Centered, Section, bLowercase } from "./v2/ui";
 
@@ -21,7 +21,6 @@ import { Button, Centered, Section, bLowercase } from "./v2/ui";
 export function TutorProfile({ slug }: { slug: string }) {
   const timetable = useContext(TimetableContext);
   const tutors = useMemo(() => roster(timetable), [timetable]);
-  const now = useMalaysiaNow();
   const tutor = tutors.find((t) => t.slug === slug);
   // Each page is built from this same roster, so a tutor is always found; the guard is for the type.
   if (!tutor) return null;
@@ -42,7 +41,7 @@ export function TutorProfile({ slug }: { slug: string }) {
               <div className="absolute inset-0 overflow-hidden rounded-[2.5rem]">
                 <Portrait tutor={tutor} priority sizes="(min-width: 1024px) 440px, 80vw" alt="" />
               </div>
-              <Status lessons={tutor.lessons} now={now} />
+              <Status lessons={tutor.lessons} />
             </div>
 
             <div className="text-center lg:text-left">
@@ -90,7 +89,7 @@ export function TutorProfile({ slug }: { slug: string }) {
         <div className="shell">
           <Centered title={`${tutor.name}’s week.`} body="Live evening classes, each one recorded to rewatch." />
           <div className="mx-auto mt-10 max-w-[56rem] sm:mt-12">
-            <Week lessons={tutor.lessons} now={now} />
+            <Week lessons={tutor.lessons} />
           </div>
           <div className="mt-8 text-center">
             <Button href="/online-tuition#timetable" tone="white" size="lg">
@@ -106,7 +105,7 @@ export function TutorProfile({ slug }: { slug: string }) {
           <ul className="mx-auto mt-10 grid max-w-[66rem] grid-cols-2 gap-3 sm:mt-12 sm:gap-5 lg:grid-cols-4">
             {more.map((t) => (
               <li key={t.slug}>
-                <TutorCard tutor={t} form={null} now={now} />
+                <TutorCard tutor={t} form={null} />
               </li>
             ))}
           </ul>

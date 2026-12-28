@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { detectPlatform, storeFor } from "@/lib/use-store-link";
+import { detectPlatform, storeFor } from "@/lib/platform";
 
 /** Sends a phone that scanned the QR code to its store. Desktops stay and see the badges. */
 export function StoreRedirect() {

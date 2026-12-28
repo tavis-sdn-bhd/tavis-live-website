@@ -1,18 +1,14 @@
-import { MotionProvider } from "@/components/motion";
-import { TimetableContext } from "@/components/timetable-grid";
+import { island } from "@/components/island";
 import { TutorProfile } from "@/components/tutor-profile";
+import { PageTimetable } from "@/islands/page-timetable";
 import type { Timetable } from "@/lib/pages";
-import { PathnameContext } from "@/lib/pathname";
 
-/** One tutor's page as an Astro island, with the timetable EmDash held when the site was built. */
+/** One tutor's page, with the timetable EmDash held when the site was built. */
 export default function TutorView({ path, timetable, slug }: { path: string; timetable: Timetable; slug: string }) {
+  const Page = island(() => <TutorProfile slug={slug} />);
   return (
-    <TimetableContext value={timetable}>
-      <PathnameContext value={path}>
-        <MotionProvider>
-          <TutorProfile slug={slug} />
-        </MotionProvider>
-      </PathnameContext>
-    </TimetableContext>
+    <PageTimetable timetable={timetable}>
+      <Page path={path} />
+    </PageTimetable>
   );
 }

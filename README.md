@@ -8,7 +8,7 @@ Built by [Cynco](https://cynco.io). The repository moves to Tavis at handover.
 
 - [Astro](https://astro.build) renders the pages on a Cloudflare Worker.
 - [EmDash](https://emdashcms.com) 1.5 is the CMS. Its admin is at `/_emdash/admin`, with content in D1 and media in R2.
-- React runs the interactive parts as Astro islands.
+- React draws the pages at build time. In the browser a page runs one small script, and React loads only for the parts that need it (Speed, below).
 - Tailwind CSS 4 provides the design tokens, in `src/styles/globals.css`.
 
 ## Status
@@ -57,8 +57,10 @@ The first visit to `/_emdash/admin` runs EmDash's setup. Locally, the dev server
 | Path | What |
 |---|---|
 | `src/pages/` | One Astro route per page. `src/pages/ms/` is generated (Languages, above) |
-| `src/layouts/Ba.astro` | The `<head>`, and BA's header, footer and WhatsApp button as islands |
-| `src/views/ba/` | Each page's body, a React island; the blog's views are Astro components in `src/views/ba/blog/` |
+| `src/layouts/Ba.astro` | The `<head>`, and BA's header, footer and WhatsApp button |
+| `src/views/ba/` | Each page's body, drawn by React at build time; the blog's views are Astro components in `src/views/ba/blog/` |
+| `src/runtime/` | The script every page runs: the menu, the phones, Tavi's movement, the chat button |
+| `src/islands/` | The parts that do load React, and when each one wakes |
 | `src/lib/blog.ts` | The blog's queries, paths, dates and reading time |
 | `scripts/blog/` | The blog's inventory, import and checks |
 | `scripts/cms/` | Applying `seed/seed.json` to a deployed site, and the timetable's one-time import |
@@ -70,6 +72,15 @@ The first visit to `/_emdash/admin` runs EmDash's setup. Locally, the dev server
 | `src/og/cards.ts` | Each page's Open Graph card: its words and its art |
 | `src/middleware.ts` | Contact form rate limits and checks, security headers |
 | `public/_headers`, `public/_redirects` | The same headers for static files and pre-rendered pages, and the redirects from old addresses, applied by Cloudflare before the Worker |
+
+## Speed
+
+A page is finished HTML. `astro build` draws its React components once, and no `client:` directive sends them to the browser, so **an effect or an event handler in a page's component does nothing on the site** unless one of these gives it life:
+
+- **`src/runtime/start.ts`**, about 5 KB compressed, runs on every page. It finds the drawn parts by their `data-` attributes and moves them: the header and its menu, scenes, counters, FAQ answers, store links, the phones' fit, the about page's journey, the scroll cue and the WhatsApp button. Tavi's movement is a second file (`tavi.ts`), loaded once the page is idle. It uses the same poses and loops as `mascot.tsx` (`mascot-rig.ts`).
+- **`src/islands/`** wraps the components that keep React: the class card, the timetable, the tutor filter, the practice question, the avatar shop, the contact form, and a tutor's live tag and video. Import one from `@/islands/…` in a page and its markup is sent with the page; React loads when the visitor nears it or, for the form and the video, touches it. To add one, wrap it with `slot` and list it in `registry.ts`. Its props are sent as JSON.
+
+Three more things keep pages quick. `scripts/site/inline.ts` puts each built page's CSS in the page, so nothing is waited for before the first paint. Sections off screen are not laid out until they are near (`content-visibility` in `globals.css`). Chrome fetches the next page when a link is pointed at (`speculationrules` in `Ba.astro`).
 
 ## Blog
 

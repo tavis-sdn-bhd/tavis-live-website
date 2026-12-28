@@ -1,6 +1,6 @@
 import { island } from "@/components/island";
 import { Check } from "@/components/icons";
-import { TimetableGrid } from "@/components/timetable-grid";
+import { TimetableGrid } from "@/islands/timetable-grid";
 import { cx } from "@/components/ui";
 import { Mascot } from "@/components/mascot";
 import { BurstStage, Classroom, Crown, Star, type Piece } from "@/components/v2/art";

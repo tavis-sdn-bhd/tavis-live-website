@@ -150,7 +150,6 @@ function collect(from: string, html: string) {
     if (use && link.href) point(from, link.href, use);
   }
   for (const script of tags(html, "script")) if (script.src) point(from, script.src, "script");
-  for (const island of tags(body, "astro-island")) for (const raw of [island["component-url"], island["renderer-url"], island["before-hydration-url"]]) if (raw) point(from, raw, "script");
 }
 
 /* ── Crawl ────────────────────────────────────────────────────────────── */
