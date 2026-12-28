@@ -4,7 +4,7 @@ import { Classroom, Podium } from "@/components/v2/art";
 import { GetTavis } from "@/components/v2/get-button";
 import { HomeHero } from "@/components/v2/hero";
 import { Faq, PressRow, Voices } from "@/components/v2/sections";
-import { Tonight } from "@/components/v2/tonight";
+import { Tonight } from "@/islands/tonight";
 import { Actions, Button, Feature, Headline, Section, halfColumnHeadline, lede } from "@/components/v2/ui";
 import { cx } from "@/components/ui";
 import { DesignLink } from "@/components/design-link";

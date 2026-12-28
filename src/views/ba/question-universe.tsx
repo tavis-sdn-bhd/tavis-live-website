@@ -2,7 +2,7 @@ import { island } from "@/components/island";
 import { AppShot } from "@/components/app-demos/app-stage";
 import { GetTavis } from "@/components/v2/get-button";
 import { SplitHero } from "@/components/v2/hero";
-import { Lesson } from "@/components/v2/lesson";
+import { Lesson } from "@/islands/lesson";
 import { Faq, SubjectGroups } from "@/components/v2/sections";
 import { Centered, Feature, Section } from "@/components/v2/ui";
 import { baQuestionUniverse as ba, questionUniverse as qu } from "@/lib/pages";

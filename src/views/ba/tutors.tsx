@@ -2,7 +2,7 @@ import { island } from "@/components/island";
 import { Image } from "@/components/image";
 import { Mascot } from "@/components/mascot";
 import { subjectDot, subjectKey } from "@/components/subject";
-import { TutorGrid } from "@/components/tutor-grid";
+import { TutorGrid } from "@/islands/tutor-grid";
 import { cx } from "@/components/ui";
 import { BurstStage, type Piece } from "@/components/v2/art";
 import { SplitHero } from "@/components/v2/hero";

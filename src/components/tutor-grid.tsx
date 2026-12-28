@@ -5,7 +5,6 @@ import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } fro
 import { formRange } from "@/lib/content";
 import { forms, tutorsPage, type Form } from "@/lib/pages";
 import { roster, subjectName, subjectsOn, teaches } from "@/lib/tutors";
-import { useMalaysiaNow } from "@/lib/use-malaysia-now";
 import { setQuery, useQuery } from "@/lib/use-query";
 import { easeOutExpo } from "./motion";
 import { subjectLang } from "./subject";
@@ -41,7 +40,6 @@ export function TutorGrid() {
   const timetable = useContext(TimetableContext);
   const tutors = useMemo(() => roster(timetable), [timetable]);
   const query = useQuery();
-  const now = useMalaysiaNow();
   // Cards move from the first filter on, but not when a shared link's filter applies as the page hydrates: the switch
   // from the static page's query to the real one renders before this effect turns moving on.
   const [moving, setMoving] = useState(false);
@@ -125,7 +123,7 @@ export function TutorGrid() {
               transition={{ duration: 0.5, ease: easeOutExpo }}
               className="w-[calc(50%-0.375rem)] sm:w-[calc(50%-0.625rem)] lg:w-[calc(25%-0.9375rem)]"
             >
-              <TutorCard tutor={tutor} form={form} now={now} />
+              <TutorCard tutor={tutor} form={form} />
             </motion.li>
           ))}
         </AnimatePresence>

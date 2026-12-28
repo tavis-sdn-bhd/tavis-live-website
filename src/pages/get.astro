@@ -8,12 +8,12 @@ export const prerender = true;
 ---
 
 <Layout path="/get">
-  <Page client:idle path={routePath(Astro.url)} />
+  <Page path={routePath(Astro.url)} />
 </Layout>
 
 <script>
-  // A phone that scanned the QR code goes straight to its store, before the page's island hydrates.
-  import { detectPlatform, storeFor } from "@/lib/use-store-link";
+  // A phone that scanned the QR code goes straight to its store, as the page loads.
+  import { detectPlatform, storeFor } from "@/lib/platform";
 
   const platform = detectPlatform(navigator.userAgent, navigator.maxTouchPoints);
   if (platform) window.location.replace(storeFor[platform]);

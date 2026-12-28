@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type HTMLAttributes } from "react";
-
-type Intro = "view" | "load";
+import { playScene, type Intro } from "./scene-play";
 
 /**
  * A drawn scene, Duolingo's way: it acts out a short intro once, then settles. Its pieces carry the `scene-*` intro
@@ -20,37 +19,11 @@ export function Scene({ intro = "view", children, ...props }: HTMLAttributes<HTM
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const onScreen = new IntersectionObserver(([entry]) => {
-      if (entry) el.toggleAttribute("data-offscreen", !entry.isIntersecting);
-    });
-    onScreen.observe(el);
-    if (intro === "load") return () => onScreen.disconnect();
-
-    const rect = el.getBoundingClientRect();
-    const seen = rect.top < window.innerHeight && rect.bottom > 0;
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.motion === "paused";
-    if (seen || still) return () => onScreen.disconnect();
-
-    el.dataset.scene = "armed";
-    const play = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry?.isIntersecting) return;
-        el.dataset.scene = "play";
-        play.disconnect();
-      },
-      { threshold: 0.33 },
-    );
-    play.observe(el);
-    return () => {
-      onScreen.disconnect();
-      play.disconnect();
-    };
+    return ref.current ? playScene(ref.current, intro) : undefined;
   }, [intro]);
 
   return (
-    <div ref={ref} data-scene={intro === "load" ? "play" : "rest"} {...props}>
+    <div ref={ref} data-scene={intro === "load" ? "play" : "rest"} data-intro={intro} {...props}>
       {children}
     </div>
   );

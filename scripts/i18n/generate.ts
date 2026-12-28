@@ -65,8 +65,9 @@ const untranslated = [
   "lib/timetable-dates.ts",
 ];
 /** src paths the Malay site doesn't get its own copy of. Pages are written separately, below. */
-// og/versions.json hashes both languages' cards; written after this script runs, a Malay copy would go stale.
-const notMirrored = ["ms/", "pages/", "styles/", "edge/", "middleware.ts", "worker.ts", "live.config.ts", "og/versions.json"];
+// The page script (runtime/) holds no copy and serves both languages. og/versions.json hashes both languages' cards;
+// written after this script runs, a Malay copy would go stale.
+const notMirrored = ["ms/", "pages/", "runtime/", "styles/", "edge/", "middleware.ts", "worker.ts", "live.config.ts", "og/versions.json"];
 /** The route files behind `twinnedUnder` in lib/locale.ts: one page each, a twin for every page they build. */
 const twinnedRoutes = ["tutors/[slug].astro"];
 /** The pages with a Malay twin, by file under src/pages, from the list the site's links use. */
@@ -227,7 +228,9 @@ function translateAstro(file: string, text: string, translate: boolean) {
   const front = match ? translateCode(file, match[1], ts.ScriptKind.TS, translate) : "";
   let markup = match ? text.slice(match[0].length) : text;
   if (translate) {
-    markup = markup.replace(/>([^<>{}]+)</g, (whole, inner: string) => {
+    // A script between tags is code: matched whole, so it passes through.
+    markup = markup.replace(/<script\b[^>]*>[\s\S]*?<\/script>|>([^<>{}]+)(?=<)/g, (whole: string, inner?: string) => {
+      if (inner === undefined) return whole;
       const english = inner.replace(/\s+/g, " ").trim();
       if (!english) return whole;
       const malay = lookup(file, english);
@@ -235,7 +238,7 @@ function translateAstro(file: string, text: string, translate: boolean) {
         report(file, english, true);
         return whole;
       }
-      return `>${inner.match(/^\s*/)?.[0] ?? ""}${malay}${inner.match(/\s*$/)?.[0] ?? ""}<`;
+      return `>${inner.match(/^\s*/)?.[0] ?? ""}${malay}${inner.match(/\s*$/)?.[0] ?? ""}`;
     });
   }
   return match ? `---\n${front}\n---\n${markup}` : markup;

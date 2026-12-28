@@ -1,5 +1,3 @@
-import { useSyncExternalStore } from "react";
-
 /**
  * Whether the visitor has stopped doing anything: no scroll, pointer, touch or
  * key for a few seconds. Ambient loops settle while this is true, so a page
@@ -54,8 +52,4 @@ export function subscribeVisitorIdle(listener: () => void) {
 
 export function isVisitorIdle() {
   return idle;
-}
-
-export function useVisitorIdle() {
-  return useSyncExternalStore(subscribeVisitorIdle, isVisitorIdle, () => false);
 }

@@ -1,15 +1,20 @@
 "use client";
 
-import { animate, motion, useInView, useMotionValue, useMotionValueEvent, useSpring, useTransform, useVelocity, type Easing, type MotionValue, type SpringOptions } from "motion/react";
+import { animate, motion, useInView, useMotionValue, useMotionValueEvent, useSpring, useTransform, useVelocity, type MotionValue, type SpringOptions } from "motion/react";
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react";
 import { OutfitBack, OutfitBody, OutfitHead, OutfitStraps, Prop, StrapBand, outfitHasProp, outfitHasSleeves, outfitHasStraps, propTurnsWithHand, type Outfit } from "./mascot-outfits";
 import { C, LINE, inked, logo, outlined } from "./mascot-palette";
-import { contains, points, type Point } from "./mascot-silhouette";
+import {
+  HOLD, arm, armFades, armLight, body, breathing, hands, headShape, holdingPoses, hop, joints, poses, raisedBy, stroke, swings,
+  type ArmFades, type EyeState, type Fade, type Hand, type Loop, type Mood, type MouthShape,
+} from "./mascot-rig";
+import type { Point } from "./mascot-silhouette";
 import { cx } from "./ui";
 import { easeOutExpo, playful, standard } from "./motion";
 import { useAmbientStill, useMotionPaused } from "./motion-pause";
 
+export type { Mood } from "./mascot-rig";
 export type { Outfit } from "./mascot-outfits";
 
 /**
@@ -24,8 +29,6 @@ export type { Outfit } from "./mascot-outfits";
  * and the body breathes with the feet planted. One light source shades every mint part, so parts that move over
  * each other match.
  */
-
-export type Mood = "idle" | "wave" | "cheer" | "sad" | "think" | "swim" | "thumbs" | "go";
 
 /**
  * How many Tavis are on screen, not counting the roaming companion. There is
@@ -49,55 +52,6 @@ export function useTaviOnStage() {
   return useSyncExternalStore(subscribeStage, () => onStage > 0, () => false);
 }
 
-type EyeState = "open" | "happy" | "wink" | "sad";
-type MouthShape = "grin" | "smile" | "frown" | "o";
-/** The sheets' hands: a relaxed mitt, an open palm with the thumb out ("hi"), a fist, and a fist with the thumb up. */
-type Hand = "mitt" | "open" | "fist" | "thumb";
-
-type Pose = {
-  eyes: readonly [left: EyeState, right: EyeState];
-  mouth: MouthShape;
-  /** Head tilt in degrees about the neck; positive turns clockwise. */
-  tilt: number;
-  /** Arm angles in degrees from hanging straight down; positive swings the hand toward screen left. */
-  arms: readonly [left: number, right: number];
-  hands: readonly [left: Hand, right: Hand];
-  /** Yellow strokes by the raised hands. */
-  burst: boolean;
-};
-
-/**
- * Each mood as one row. wave ("hi"), cheer ("yay"), thumbs ("you can do it") and go ("let's go") are the sheets' own
- * poses; sad, think and swim are drawn to match.
- */
-const poses: Record<Mood, Pose> = {
-  idle: { eyes: ["open", "open"], mouth: "smile", tilt: 0, arms: [18, -18], hands: ["mitt", "mitt"], burst: false },
-  // Raised beside the head, as in the sheets. Further over (162°) the arm crossed the face and its root ended, unlined,
-  // on the white chin.
-  wave: { eyes: ["open", "wink"], mouth: "grin", tilt: 4, arms: [136, -18], hands: ["open", "mitt"], burst: true },
-  cheer: { eyes: ["happy", "happy"], mouth: "grin", tilt: 0, arms: [146, -146], hands: ["open", "open"], burst: true },
-  sad: { eyes: ["sad", "sad"], mouth: "frown", tilt: -4, arms: [4, -4], hands: ["mitt", "mitt"], burst: false },
-  // Hand to the cheek: "hmm".
-  think: { eyes: ["open", "open"], mouth: "o", tilt: -5, arms: [18, -160], hands: ["mitt", "fist"], burst: false },
-  swim: { eyes: ["open", "wink"], mouth: "grin", tilt: 0, arms: [58, -58], hands: ["open", "open"], burst: false },
-  // Thumb up beside the face, the other hand on the hip.
-  thumbs: { eyes: ["open", "wink"], mouth: "grin", tilt: 3, arms: [168, -26], hands: ["thumb", "mitt"], burst: true },
-  // One fist up by the face, the other pumped at the chest.
-  go: { eyes: ["open", "wink"], mouth: "grin", tilt: 2, arms: [150, 60], hands: ["fist", "fist"], burst: true },
-};
-/** The right arm when it holds a prop and its pose would let it hang: across the belly. */
-const HOLD = 18;
-/**
- * Moods whose right hand is busy (at the face, or punching across the chest), recast for a full right hand: the
- * left hand takes the gesture, so Tavi never thinks with a flask against its face or swings it over the logo.
- */
-const holdingPoses: Partial<Record<Mood, Pick<Pose, "arms" | "hands" | "tilt">>> = {
-  // The head leans into the hand, which also swings the white chin away from the raised arm's root.
-  think: { arms: [176, HOLD], hands: ["fist", "fist"], tilt: 4 },
-  // The free fist still goes up; the full one stays down rather than swing the prop across the belly logo.
-  go: { arms: [150, HOLD], hands: ["fist", "fist"], tilt: 2 },
-};
-
 const THINK_GAZE = { x: -3, y: -3 };
 
 /**
@@ -110,21 +64,6 @@ const VIEWBOX = "-17 -25 288 332.3";
 const MIRROR = "translate(254 0) scale(-1 1)";
 /** Turns the belly logo back about its own centre line (x 99.5), so a mirrored Tavi's logo still reads. */
 const LOGO_UNMIRROR = "translate(199 0) scale(-1 1)";
-
-/* ── Joints ─────────────────────────────────────────────────────────────── */
-
-const joints = {
-  neck: { x: 107, y: 180 },
-  fin: { x: 172, y: 62 },
-  tail: { x: 172, y: 242 },
-  /**
-   * On the body's sides, level with the jaw: the arm's root bulges a little past the side, as a shoulder. As high as
-   * the sheets', so the short arm still lifts its hand to the eyes.
-   */
-  leftShoulder: { x: 34, y: 177 },
-  rightShoulder: { x: 182, y: 177 },
-  feet: { x: 115, y: 288 },
-} satisfies Record<string, Point>;
 
 /** How far round each shoulder a strap lies over the arm: past the arm's half-width (17), short of the hand (35 down). */
 const SHOULDER = 21;
@@ -151,8 +90,6 @@ const armSpring: SpringOptions = { stiffness: 170, damping: 13, mass: 0.55 };
  * spring (ζ ≈ 0.47), the jiggle that makes a chubby arm read as soft.
  */
 const flesh = { stretchPerOmega2: 0.0003, maxStretch: 0.1, spring: { stiffness: 420, damping: 13.5, mass: 0.47 } satisfies SpringOptions };
-/** Hand-arc lengths are kept from the long arm, so loops turn the short arm further, and quicker as a pendulum: T ∝ √L. */
-const ARC = 56 / Math.hypot(3.5, 35);
 const headSpring: SpringOptions = { stiffness: 220, damping: 18 };
 /** Softer and bouncier than the head, so the fin lags and settles after it. */
 const finSpring: SpringOptions = { stiffness: 120, damping: 7 };
@@ -271,12 +208,6 @@ function useGaze(follow: boolean, ref: RefObject<SVGSVGElement | null>, fixed: {
 
 /* ── Shapes ─────────────────────────────────────────────────────────────── */
 
-/**
- * A squat egg, widest low at the cheeks. Its underside hides in the body; on the left it lifts into a jaw that
- * ends above the resting arm, so the throat below is the body's and the arm passes in front of it.
- */
-const headShape =
-  "M105 42 C155 42 194 72 201 110 C205 132 203 152 194 168 C176 188 150 194 108 194 C82 194 64 191 59 184 C56 178 55 172 50 169 C42 165 32 166 24 168 C14 154 9 132 13 110 C20 72 56 42 105 42Z";
 /** The head's outline stops where the jaw meets the shoulders; the arms and body carry it on from there. */
 const headEdge = "M23.5 169 C14 154 9 132 13 110 C20 72 56 42 105 42 C155 42 194 72 201 110 C205 132 203 152 194 168";
 /**
@@ -286,9 +217,6 @@ const headEdge = "M23.5 169 C14 154 9 132 13 110 C20 72 56 42 105 42 C155 42 194
 const faceWhite =
   "M21 141 C28 135 44 133 55 136.5 C58 142 62 145 67 144 C88 139 112 140 130 149 C135 148.5 139 146.5 141 143.5 C150 140 156 139 162 141 C166 152 160 166 158 176 C157.5 182 157.5 188 158 194 L62 194 C59 190 57 184 56 178 C55.5 172 54.5 168 52 163.5 C48 157 38 152 21 141Z";
 const fin = "M114 52 C126 36 146 22 166 17 C174 15 178 19 176 27 C173 38 172 52 176 68Z";
-/** A bean that tapers from under the head to two stubby legs. */
-const body =
-  "M28 150 L190 150 C196 180 190 212 182 232 C178 242 176 252 176 262 C176 270 178 276 179 280 C181 285 178 288 173 288 L139 288 C135 288 133 285 133 281 C132 272 131 262 127 256 C121 251 111 251 104 256 C100 262 99 272 98 281 C98 285 96 288 92 288 L62 288 C57 288 54 285 56 280 C58 276 59 270 59 262 C58 252 54 244 47 236 C35 218 27 196 26 176 C25.5 168 26 158 28 150Z";
 /**
  * The near side stays mint round the left shoulder, as the chin does, and the belly widens below it. The far side
  * stays mint round the right shoulder, then sweeps out over the hip to the body's edge, so both legs are white, as in
@@ -300,57 +228,6 @@ const soles = "M56 280 C54 285 57 288 62 288 L92 288 C96 288 98 285 98 281 C86 2
 const tail =
   "M166 228 C182 230 196 226 205 216 C206 204 214 194 228 190 C232 189 235 189 236 191 C236 201 232 211 227 219 C239 216 252 220 260 228 C265 234 259 243 248 247 C236 253 222 252 212 247 C200 251 186 254 174 253 L164 250Z";
 
-/**
- * One arm, hanging from its shoulder at (0,0), with +x toward the body. Proportioned on the sheets' relaxed arms:
- * about 1.4 times as long as it is wide (the first rig's was 2.6), so it ends at the hip rather than the crotch.
- * A thick root narrows a little, then swells into a round mitt wider than the wrist, tucked toward the body as a
- * slight bend.
- */
-const arm = {
-  shine: "M-12 11 C-13 18 -13.2 24 -12.4 30",
-  /** The shine on a raised arm, on the side that then faces up and out, toward the light. */
-  raisedShine: "M12 11 C13 18 13.2 24 12.4 30",
-  /** The mitt's centre: a held prop is drawn here. */
-  hand: { x: 3.5, y: 35 },
-};
-
-/**
- * How raised an arm lifted `lift` degrees outward from hanging is: 0 to 80°, 1 from 105°, so a waving arm (136°,
- * swinging down to about 114°) stays raised through the whole wave. On a raised arm the light falls on the side
- * that was the inner one, and the hanging arm's shine, left on the side toward the face, ran beside the outline as a
- * second stripe.
- */
-const raisedBy = (lift: number) => Math.min(1, Math.max(0, (lift - 80) / 25));
-
-/**
- * The whole limb's outline for each hand. Every outline runs the same commands (the outer side, five segments
- * round the hand, the inner side, the cap over the shoulder), so a change of hand morphs one into the next instead
- * of swapping drawings. `lines` are the creases inside the hand.
- */
-const hands: Record<Hand, { outline: string; lines: string }> = {
-  mitt: {
-    outline: "M-17 0 C-17 10 -16.5 16 -17 23 C-17.5 34 -13 50 4 50 C12 50 17 47 19.6 42 C21.6 38.5 22 32.5 21.5 27 C21 23 19 19 18 15 C17 10.5 16.8 5 17 0 C17 -10 -17 -10 -17 0Z",
-    // Where the thumb meets the hand, on the side toward the body.
-    lines: "M15 41.5 C18.5 39 20 35 19.3 30.5",
-  },
-  // Wider and flatter, palm out. Its thumb stands off the outer side, which faces up once the arm is lifted past
-  // horizontal: at the face when raised (wave, cheer), upward when held out (swim), as in the sheets.
-  open: {
-    outline: "M-17 0 C-17 8 -17 14 -18 19 C-24 19.5 -29 22 -27.5 27.5 C-26 33 -22 37 -18.5 37 C-20 44 -16 56 -1 56 C9 56 15 52 18 46 C21 38 18.5 14 17 0 C17 -10 -17 -10 -17 0Z",
-    lines: "M-18.5 37 C-16.3 34.5 -15.6 31 -16 27.5",
-  },
-  // A ball, smaller than the mitt: knuckles at the end and the thumb folded across them.
-  fist: {
-    outline: "M-17 0 C-17 10 -16.5 16 -17 23 C-17.5 33 -16 46 -6 49 C0 51 8 51 13 48.5 C18 46 21.5 41 21.5 35 C21.5 29 20 24 18.5 18 C17.5 13 16.8 6 17 0 C17 -10 -17 -10 -17 0Z",
-    lines: "M-7 46.5 C-6 44 -6.3 41.5 -7.5 40 M1.5 48.5 C2.3 46 2 43.5 0.8 42 M19.5 31 C13 30.5 7 33 3.5 37.5",
-  },
-  // The full fist with a short, fat thumb standing off its end on the outer side, so the raised arm in `thumbs`
-  // (168°) holds it up beside the face. Longer and thinner, it read as a pointing finger.
-  thumb: {
-    outline: "M-17 0 C-17 10 -16.5 16 -17 23 C-17.5 33 -16 44 -9.5 48.5 C-10.5 54 -9 62 -2.5 62 C3 62 4.5 55.5 3.5 50 C12 51.5 21.5 44 21.5 34 C21.5 24 16.8 9 17 0 C17 -10 -17 -10 -17 0Z",
-    lines: "M-8 49 C-4.5 47.5 0 48 3.5 50 M11 49 C10.6 46.6 11 44.6 12.2 43",
-  },
-};
 /**
  * The fingers of a fist that holds something, drawn over the prop so it sits in the hand rather than on it. The
  * top edge is where they close over the prop; the rest follows the fist's own outline.
@@ -365,110 +242,6 @@ const cuff = "M-17 16.6 C-7 19.8 8 19.8 18 16.6";
 const handMorph = { duration: 0.16, ease: easeOutExpo } as const;
 /** The right hand, which holds props: the right arm is the left one mirrored. */
 const grip = { x: -arm.hand.x, y: arm.hand.y };
-/** A stretch of an arm's side, in depths below the shoulder, over which its top outline fades in. */
-type Fade = { from: number; to: number };
-/**
- * The top outline fades out over the arm's root, between these depths below the shoulder, so the joint shows no
- * line while the sides keep theirs almost to the shoulder. (A fade by radius left the root's sides unlined for 22
- * units, a smudge where a chubby arm crosses the white belly.)
- */
-const shoulderFade: Fade = { from: 2, to: 9 };
-
-/*
- * Armpits. Over the body each side of an arm has only its top outline, which shoulderFade starts 9 below the
- * shoulder. A side that runs off the body soon after has the ink behind the body to line it from there on, so the
- * stretch in between is a line drawn on into the body past the armpit: on an arm held out (swim at 58°) it is 7 to 24
- * units long and reads as a broken stroke. So a side that leaves the body before the hand stays unlined until it
- * leaves, and the armpit is the meeting of the arm's line and the body's, as in the sheets. A side that stays over
- * the body down to the hand (a hanging arm's inner side, a raised one over the face) is the arm in front of the body
- * and keeps its line.
- */
-
-/**
- * The body and head, the parts an arm's root lies on. Eight samples per curve keep them within a fraction of a unit
- * of the drawn outline, at half the cost of the default, since every arm tests against them on every frame it moves.
- */
-const bodyOutline = points(body, 8);
-const headOutline = points(headShape, 8);
-
-/** The head as it is drawn: turned `tilt` degrees about the neck, then dropped `drop` (Tavi's head sinks when sad). */
-type HeadPose = { tilt: number; drop: number };
-
-function onBody(p: Point, head: HeadPose): boolean {
-  if (contains(bodyOutline, p)) return true;
-  // Carry the point back through the head's drop and turn, into the head's own drawing.
-  const r = (-head.tilt * Math.PI) / 180;
-  const dx = p.x - joints.neck.x;
-  const dy = p.y - head.drop - joints.neck.y;
-  return contains(headOutline, { x: joints.neck.x + dx * Math.cos(r) - dy * Math.sin(r), y: joints.neck.y + dx * Math.sin(r) + dy * Math.cos(r) });
-}
-
-/**
- * Each hand's outline, both sides walked down from the shoulder, in the arm's own units: `outer` (x < 0) is the side
- * away from the body when the arm hangs, `inner` the side against it. Every outline starts at the outer side's root
- * and ends with the cap over the shoulder, which starts at the inner side's root.
- */
-const sides = Object.fromEntries(
-  (Object.keys(hands) as Hand[]).map((h) => {
-    const outline = points(hands[h].outline);
-    const outer: Point[] = [];
-    for (const p of outline) {
-      if (p.x >= 0) break;
-      outer.push(p);
-    }
-    let capStart = 0;
-    outline.forEach((p, i) => {
-      if (p.x > 0 && p.y === 0) capStart = i;
-    });
-    const inner: Point[] = [];
-    for (const p of outline.slice(0, capStart + 1).reverse()) {
-      if (p.x <= 0) break;
-      inner.push(p);
-    }
-    return [h, { outer, inner }];
-  }),
-) as Record<Hand, { outer: Point[]; inner: Point[] }>;
-
-/**
- * A side that leaves the body this deep or shallower is an armpit, unlined until it leaves; one that leaves at
- * `ARMPIT.far` or deeper (round the hand) keeps shoulderFade. Between, the fade slides back, so an arm swinging down
- * draws its line in rather than snapping it on. A hanging arm's inner side leaves the body at 42 to 49, an arm held
- * out at 9 to 33.
- */
-const ARMPIT = { near: 34, far: 41 } as const;
-
-function sideFade(walk: readonly Point[], place: (p: Point) => Point, head: HeadPose): Fade {
-  let deepest = 0;
-  for (const p of walk) {
-    if (!onBody(place(p), head)) {
-      // From here on the ink behind the body draws the line, so the top outline comes in just past this point.
-      const out = Math.max(deepest, p.y);
-      const armpit = { from: out, to: out + 2 };
-      const t = Math.min(1, Math.max(0, (deepest - ARMPIT.near) / (ARMPIT.far - ARMPIT.near)));
-      return { from: armpit.from + (shoulderFade.from - armpit.from) * t, to: armpit.to + (shoulderFade.to - armpit.to) * t };
-    }
-    // The walk can double back (an open hand's thumb), so the fade must clear the deepest point on the body so far.
-    deepest = Math.max(deepest, p.y);
-  }
-  return shoulderFade;
-}
-
-type ArmFades = { outer: Fade; inner: Fade };
-
-/** Where each side of an arm turned `deg` about `shoulder` and stretched by `s` takes up its top outline. */
-function armFades(hand: Hand, side: "left" | "right", shoulder: Point, deg: number, s: number, head: HeadPose): ArmFades {
-  const mirror = side === "right" ? -1 : 1;
-  const r = (deg * Math.PI) / 180;
-  const [cos, sin] = [Math.cos(r), Math.sin(r)];
-  // The arm's own transform: mirrored and thinned across, stretched along, turned, then set on the shoulder.
-  const place = (p: Point): Point => {
-    const x = (mirror * p.x) / Math.sqrt(s);
-    const y = p.y * s;
-    return { x: shoulder.x + x * cos - y * sin, y: shoulder.y + x * sin + y * cos };
-  };
-  return { outer: sideFade(sides[hand].outer, place, head), inner: sideFade(sides[hand].inner, place, head) };
-}
-
 /* ── Face ───────────────────────────────────────────────────────────────── */
 
 const eyes = { left: { x: 56, y: 118 }, right: { x: 142, y: 122 } } as const;
@@ -493,8 +266,8 @@ function Eye({ x, y, state, closed, gaze, side }: { x: number; y: number; state:
   const brow = side === "left" ? `M${x - 11} ${y - 14} L${x + 9} ${y - 20}` : `M${x - 9} ${y - 20} L${x + 11} ${y - 14}`;
   return (
     <>
-      <motion.g style={{ x: gaze.x, y: gaze.y }}>
-        <motion.g animate={{ scaleY: closed ? 0.08 : 1 }} transition={{ duration: 0.08, ease: easeOutExpo }}>
+      <motion.g data-part="gaze" style={{ x: gaze.x, y: gaze.y }}>
+        <motion.g data-part="lids" animate={{ scaleY: closed ? 0.08 : 1 }} transition={{ duration: 0.08, ease: easeOutExpo }}>
           <ellipse cx={x} cy={y} rx={10} ry={11.8} fill={C.eye} />
           <circle cx={x - 3} cy={y - 5.2} r={3.9} fill={C.white} />
           <circle cx={x + 3.6} cy={y + 5.4} r={1.6} fill={C.white} opacity={0.85} />
@@ -543,13 +316,6 @@ function Mouth({ shape }: { shape: MouthShape }) {
  */
 type ArmPass = "ink" | "fill" | "edge";
 
-/**
- * The arm's transform, inverted, as a `gradientTransform`: a gradient in the arm's own units then lands where the
- * body's light falls, so the arm is shaded as the body under it is and its unlined root shows no seam.
- */
-const armLight = (deg: number, shoulder: Point, scaleX: number, scaleY: number) =>
-  `scale(${1 / scaleX} ${1 / scaleY}) rotate(${-deg}) translate(${-shoulder.x} ${-shoulder.y})`;
-
 /** The one light from the upper left, in drawing units. */
 const light = { cx: 82, cy: 78, r: 205 } as const;
 function SkinStops() {
@@ -569,14 +335,14 @@ function SkinStops() {
  * once; after that the motion values own it, so a change of pose can't paint the target's light on the old angle,
  * and a swing never re-renders.
  */
-function ArmLight({ id, shoulder, angle, across, stretch }: { id: string; shoulder: Point; angle: MotionValue<number>; across: MotionValue<number>; stretch: MotionValue<number> }) {
+function ArmLight({ part, id, shoulder, angle, across, stretch }: { part: string; id: string; shoulder: Point; angle: MotionValue<number>; across: MotionValue<number>; stretch: MotionValue<number> }) {
   const ref = useRef<SVGRadialGradientElement>(null);
   const lit = useTransform(() => armLight(angle.get(), shoulder, across.get(), stretch.get()));
   const [initial] = useState(() => lit.get());
   useMotionValueEvent(lit, "change", (t) => ref.current?.setAttribute("gradientTransform", t));
   return (
     <defs>
-      <radialGradient ref={ref} id={id} gradientUnits="userSpaceOnUse" {...light} gradientTransform={initial}>
+      <radialGradient ref={ref} data-part={part} id={id} gradientUnits="userSpaceOnUse" {...light} gradientTransform={initial}>
         <SkinStops />
       </radialGradient>
     </defs>
@@ -590,7 +356,7 @@ const ramp = (f: Fade) => ({ y1: String(f.from), y2: String(f.to) });
  * One arm's mask for its top outline, in the arm's own units: each half (outer x < 0, inner x > 0) fades in along its
  * own ramp. Like ArmLight, the motion value owns the ramps after the first render, so a swing never re-renders.
  */
-function ArmFade({ id, fades }: { id: string; fades: MotionValue<ArmFades> }) {
+function ArmFade({ part, id, fades }: { part: string; id: string; fades: MotionValue<ArmFades> }) {
   const outer = useRef<SVGLinearGradientElement>(null);
   const inner = useRef<SVGLinearGradientElement>(null);
   const [initial] = useState(() => fades.get());
@@ -609,10 +375,10 @@ function ArmFade({ id, fades }: { id: string; fades: MotionValue<ArmFades> }) {
   );
   return (
     <defs>
-      <linearGradient ref={outer} id={id + "-outer"} gradientUnits="userSpaceOnUse" x1={0} x2={0} {...ramp(initial.outer)}>
+      <linearGradient ref={outer} data-part={part + "-outer"} id={id + "-outer"} gradientUnits="userSpaceOnUse" x1={0} x2={0} {...ramp(initial.outer)}>
         {stops}
       </linearGradient>
-      <linearGradient ref={inner} id={id + "-inner"} gradientUnits="userSpaceOnUse" x1={0} x2={0} {...ramp(initial.inner)}>
+      <linearGradient ref={inner} data-part={part + "-inner"} id={id + "-inner"} gradientUnits="userSpaceOnUse" x1={0} x2={0} {...ramp(initial.inner)}>
         {stops}
       </linearGradient>
       <mask id={id} maskUnits="userSpaceOnUse" x={-40} y={-40} width={80} height={130}>
@@ -667,9 +433,9 @@ function Arm({ side, pass, hand, reduce, angle, stretch, rest, look, headTilt, h
   const lowered = useTransform(raised, (r) => 1 - r);
   const restRaised = raisedAt(rest);
   return (
-    <motion.g transform={rot(rest, shoulder)} style={{ ...at(shoulder), rotate: angle }}>
-      {pass === "fill" && <ArmLight id={look.skin} shoulder={shoulder} angle={angle} across={across} stretch={stretch} />}
-      {pass === "fill" && !look.sleeve && <ArmFade id={look.fade} fades={fades} />}
+    <motion.g data-part={"arm-" + side} transform={rot(rest, shoulder)} style={{ ...at(shoulder), rotate: angle }}>
+      {pass === "fill" && <ArmLight part={"light-" + side} id={look.skin} shoulder={shoulder} angle={angle} across={across} stretch={stretch} />}
+      {pass === "fill" && !look.sleeve && <ArmFade part={"fade-" + side} id={look.fade} fades={fades} />}
       <g transform={`translate(${shoulder.x} ${shoulder.y})`}>
         {/* The right arm is the left one mirrored, so its thumb also faces the body */}
         <motion.g {...limb}>
@@ -679,8 +445,8 @@ function Arm({ side, pass, hand, reduce, angle, stretch, rest, look, headTilt, h
             <>
               <motion.path {...outline} fill="none" stroke={C.ink} strokeWidth={LINE * 2} strokeLinejoin="round" mask={look.sleeve || pass === "edge" ? undefined : "url(#" + look.fade + ")"} />
               <motion.path {...outline} fill={paint} />
-              <motion.path d={arm.shine} fill="none" stroke={C.white} strokeOpacity={0.5} strokeWidth={3.4} strokeLinecap="round" opacity={1 - restRaised} style={{ opacity: lowered }} />
-              <motion.path d={arm.raisedShine} fill="none" stroke={C.white} strokeOpacity={0.5} strokeWidth={3.4} strokeLinecap="round" opacity={restRaised} style={{ opacity: raised }} />
+              <motion.path data-part={"low-" + side} d={arm.shine} fill="none" stroke={C.white} strokeOpacity={0.5} strokeWidth={3.4} strokeLinecap="round" opacity={1 - restRaised} style={{ opacity: lowered }} />
+              <motion.path data-part={"high-" + side} d={arm.raisedShine} fill="none" stroke={C.white} strokeOpacity={0.5} strokeWidth={3.4} strokeLinecap="round" opacity={restRaised} style={{ opacity: raised }} />
               {look.sleeve && (
                 <>
                   <g clipPath={look.sleeve}>
@@ -707,8 +473,6 @@ function Arm({ side, pass, hand, reduce, angle, stretch, rest, look, headTilt, h
   );
 }
 
-type Loop = { keyframes: number[]; duration: number; repeatDelay?: number; times?: readonly number[]; ease?: readonly Easing[] } | null;
-
 /** A looping offset, as a motion value that every layer can read. `null` settles it back to 0. */
 function useLoop(loop: Loop) {
   const value = useMotionValue(0);
@@ -728,18 +492,6 @@ function useLoop(loop: Loop) {
   }, [key, value]);
   return value;
 }
-
-/** Swimming is one stroke on a slow clock: a quick pull, then a long glide while the arms drift back out. It takes
-    3.5 s, half a leg of the scenes' 7 s float, so Tavi strokes twice per drift and keeps time with the cast around
-    it. The body and tail ride the same clock a beat behind the arms, as thrust follows the pull. */
-const stroke = {
-  duration: 3.5,
-  /** The pull ends 22% in; the glide takes the rest. */
-  times: [0, 0.22, 1],
-  ease: [[0.3, 0, 0.2, 1], "easeInOut"],
-  lag: [0, 0.34, 1],
-} as const satisfies { duration: number; times: readonly number[]; ease: readonly Easing[]; lag: readonly number[] };
-const swimLoop = (amp: number): Loop => ({ keyframes: [0, amp, 0], duration: stroke.duration, times: stroke.times, ease: stroke.ease });
 
 /* ── Tavi ───────────────────────────────────────────────────────────────── */
 
@@ -771,32 +523,16 @@ export function Mascot({ mood = "idle", follow = false, className, title = "Tavi
   const finTarget = -pose.tilt * 0.8 + (mood === "sad" ? -8 : 0);
   const live = !still && !reduce;
   const cheering = live && mood === "cheer";
-  const hop = { duration: 0.62, repeat: Infinity, repeatDelay: 0.22, ease: "easeOut" } as const;
+  const hopping = { ...hop, repeat: Infinity, ease: "easeOut" } as const;
   const swimming = live && mood === "swim";
   const swimBody = { duration: stroke.duration, repeat: Infinity, times: [...stroke.lag], ease: [...stroke.ease] };
 
   // Poses ride springs; loops ride on top. Every layer of a part reads the same values.
   const leftPose = useSprung(leftTarget, armSpring, reduce);
   const rightPose = useSprung(rightTarget, armSpring, reduce);
-  // Cheer keeps the hop's timing and swim the stroke's; only the free wave swings at the arm's own rate. A pull sweeps
-  // the arms down toward the body.
-  // A thumbs-up nudges the thumb at the viewer now and then; "let's go" punches both fists in short beats.
-  const leftSwing = useLoop(
-    !live ? null
-    : mood === "wave" ? { keyframes: [0, -14 * ARC, 0], duration: 0.75 / Math.sqrt(ARC) }
-    : mood === "cheer" ? { keyframes: [0, 10 * ARC, 0], duration: 0.62, repeatDelay: 0.22 }
-    : mood === "swim" ? swimLoop(-12 * ARC)
-    : mood === "thumbs" ? { keyframes: [0, 5 * ARC, 0], duration: 0.5, repeatDelay: 1.4 }
-    : mood === "go" ? { keyframes: [0, 9 * ARC, 0], duration: 0.42, repeatDelay: 0.18 }
-    : null,
-  );
-  const rightSwing = useLoop(
-    !live ? null
-    : mood === "cheer" ? { keyframes: [0, -10 * ARC, 0], duration: 0.62, repeatDelay: 0.22 }
-    : mood === "swim" ? swimLoop(12 * ARC)
-    : mood === "go" && !holding ? { keyframes: [0, 6 * ARC, 0], duration: 0.42, repeatDelay: 0.18 }
-    : null,
-  );
+  const swing = swings(mood, holding);
+  const leftSwing = useLoop(live ? swing.left : null);
+  const rightSwing = useLoop(live ? swing.right : null);
   const leftArm = useTransform(() => leftPose.get() + leftSwing.get());
   const rightArm = useTransform(() => rightPose.get() + rightSwing.get());
   const leftFlesh = useFlesh(leftArm, reduce);
@@ -810,10 +546,9 @@ export function Mascot({ mood = "idle", follow = false, className, title = "Tavi
   // The head sinks a little when sad.
   const headDrop = mood === "sad" ? 3 : 0;
   const finTurn = useSprung(finTarget, finSpring, reduce);
-  // Breathing: the body swells from the feet while everything above it rises with the chest.
-  const breath = useLoop(live && mood !== "cheer" && mood !== "swim" ? { keyframes: [0, 1, 0], duration: 3.2 } : null);
-  const chestRise = useTransform(breath, (b) => -1.8 * b);
-  const swell = useTransform(breath, (b) => 1 + 0.014 * b);
+  const breath = useLoop(live && mood !== "cheer" && mood !== "swim" ? { keyframes: [0, 1, 0], duration: breathing.duration } : null);
+  const chestRise = useTransform(breath, (b) => breathing.rise * b);
+  const swell = useTransform(breath, (b) => 1 + breathing.swell * b);
 
   const skin = paint("skin");
   const armLook = (side: "left" | "right"): ArmLook => ({ skin: id("skin-" + side), fade: id("fade-" + side), sleeve: outfitHasSleeves(outfit) ? paint("sleeve") : null });
@@ -831,7 +566,7 @@ export function Mascot({ mood = "idle", follow = false, className, title = "Tavi
           (propTurnsWithHand(outfit) ? (
             held
           ) : (
-            <motion.g transform={rot(-rightTarget, grip)} style={{ ...at(grip), rotate: propTurn }}>
+            <motion.g data-part="prop" transform={rot(-rightTarget, grip)} style={{ ...at(grip), rotate: propTurn }}>
               {held}
             </motion.g>
           ))}
@@ -844,6 +579,10 @@ export function Mascot({ mood = "idle", follow = false, className, title = "Tavi
       ref={ref}
       viewBox={VIEWBOX}
       overflow="visible"
+      data-tavi={mood}
+      data-follow={follow || undefined}
+      data-holding={holding || undefined}
+      data-facing={facing}
       className={cx("select-none", className)}
       {...(decorative ? { "aria-hidden": true } : { role: "img", "aria-labelledby": titleId })}
     >
@@ -880,6 +619,7 @@ export function Mascot({ mood = "idle", follow = false, className, title = "Tavi
       <g transform={mirrored ? MIRROR : undefined}>
         {mood !== "swim" && (
           <motion.ellipse
+            data-part="shadow"
             cx={116}
             cy={288}
             rx={86}
@@ -888,30 +628,32 @@ export function Mascot({ mood = "idle", follow = false, className, title = "Tavi
             fillOpacity={0.13}
             style={at(joints.feet)}
             animate={cheering ? { scaleX: [1, 0.78, 1] } : { scaleX: 1 }}
-            transition={cheering ? hop : playful}
+            transition={cheering ? hopping : playful}
           />
         )}
 
         {/* Every loop needs a resting target: an empty `animate` would leave a repeating animation running. */}
         <motion.g
+          data-part="figure"
           animate={cheering ? { y: [0, -16, 0] } : swimming ? { y: [0, -5, 0] } : { y: 0 }}
-          transition={cheering ? hop : swimming ? swimBody : playful}
+          transition={cheering ? hopping : swimming ? swimBody : playful}
         >
           <OutfitBack outfit={outfit} />
 
           <motion.g
+            data-part="tail"
             style={at(joints.tail)}
             animate={!live ? { rotate: 0 } : swimming ? { rotate: [-4, 8, -4] } : cheering ? { rotate: [0, 9, 0] } : { rotate: [0, 6, 0] }}
-            transition={!live ? playful : swimming ? swimBody : cheering ? hop : { duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
+            transition={!live ? playful : swimming ? swimBody : cheering ? hopping : { duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
           >
             <path d={tail} fill={skin} {...outlined} />
             <path d="M170 251 C188 251 202 248 212 244 C204 249 188 254 172 254.5Z" fill={C.white} />
             <path d="M214 200 C219 195 224 192 229 191" fill="none" stroke={C.white} strokeOpacity={0.6} strokeWidth={3} strokeLinecap="round" />
           </motion.g>
 
-          <motion.g style={{ y: chestRise }}>{arms("ink")}</motion.g>
+          <motion.g data-part="chest" style={{ y: chestRise }}>{arms("ink")}</motion.g>
 
-          <motion.g style={{ ...at(joints.feet), scaleY: swell }}>
+          <motion.g data-part="torso" style={{ ...at(joints.feet), scaleY: swell }}>
             <path d={body} fill={skin} {...outlined} />
             <path d={belly} fill={C.white} />
             <path d={soles} fill={C.whiteShade} />
@@ -924,10 +666,10 @@ export function Mascot({ mood = "idle", follow = false, className, title = "Tavi
             <OutfitBody outfit={outfit} />
           </motion.g>
 
-          <motion.g style={{ y: chestRise }}>
+          <motion.g data-part="chest" style={{ y: chestRise }}>
             <motion.g transform={rot(pose.tilt, joints.neck)} style={{ ...at(joints.neck), rotate: tilt }} animate={{ y: headDrop }} transition={playful}>
               <motion.g transform={rot(finTarget, joints.fin)} style={{ ...at(joints.fin), rotate: finTurn }}>
-                <motion.g style={at(joints.fin)} animate={cheering ? { rotate: [0, -7, 3, 0] } : { rotate: 0 }} transition={cheering ? hop : playful}>
+                <motion.g data-part="fin" style={at(joints.fin)} animate={cheering ? { rotate: [0, -7, 3, 0] } : { rotate: 0 }} transition={cheering ? hopping : playful}>
                   <path d={fin} fill={C.fin} {...outlined} />
                   <path d="M148 31 C156 25 164 21 171 21" fill="none" stroke={C.white} strokeOpacity={0.6} strokeWidth={4} strokeLinecap="round" />
                 </motion.g>
@@ -968,7 +710,7 @@ export function Mascot({ mood = "idle", follow = false, className, title = "Tavi
           </motion.g>
 
           {pose.burst && (
-            <motion.g initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} transition={playful} stroke={C.sun} strokeWidth={5.5} strokeLinecap="round">
+            <motion.g data-part="burst" initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} transition={playful} stroke={C.sun} strokeWidth={5.5} strokeLinecap="round">
               {mood === "cheer" ? (
                 <>
                   <path d="M-23 118 L-11 118" />

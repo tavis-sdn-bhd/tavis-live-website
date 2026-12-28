@@ -11,5 +11,5 @@ const timetable = await loadTimetable();
 ---
 
 <Layout path="/online-tuition">
-  <Page client:idle path={routePath(Astro.url)} timetable={timetable} />
+  <Page path={routePath(Astro.url)} timetable={timetable} />
 </Layout>

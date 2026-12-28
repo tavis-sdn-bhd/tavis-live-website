@@ -11,7 +11,7 @@
     "predev": "pnpm i18n && pnpm assets",
     "dev": "astro dev",
     "prebuild": "pnpm i18n:check && pnpm assets",
-    "build": "astro build && node scripts/agents/markdown.ts",
+    "build": "astro build && node scripts/site/inline.ts && node scripts/agents/markdown.ts",
     "test": "node --import tsx --test src/edge/*.test.ts scripts/agents/*.test.ts scripts/site/*.test.ts",
     "preview": "astro preview",
     "deploy": "pnpm build && pnpm blog:built && cf deploy --prebuilt",

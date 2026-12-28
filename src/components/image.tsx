@@ -13,6 +13,22 @@ function variantUrl(src: string, width: number): string {
   return `${entry.base}-${w}.webp`;
 }
 
+/**
+ * `sizes` with each size cut by 30% on screens denser than 2.5x. A phone at 3x then gets a picture at about 2.1x, which
+ * the eye can't tell from 3x at arm's length, for around half the bytes.
+ */
+function cappedSizes(sizes: string) {
+  // Split at the commas between sizes, not the ones inside min() or clamp().
+  return sizes
+    .split(/,\s*(?![^(]*\))/)
+    .flatMap((entry) => {
+      const [, condition = "", size = entry] = /^(\(.*?:.*?\))\s+(.+)$/.exec(entry) ?? [];
+      const dense = [condition, "(min-resolution: 2.5dppx)"].filter(Boolean).join(" and ");
+      return [`${dense} calc(${size} * 0.7)`, entry];
+    })
+    .join(", ");
+}
+
 type Props = Omit<ImgHTMLAttributes<HTMLImageElement>, "src" | "width" | "height" | "srcSet"> & {
   src: string;
   alt: string;
@@ -43,7 +59,7 @@ export function Image({ src, width, height, sizes, priority = false, unoptimized
       {...rest}
       src={url}
       srcSet={srcSet}
-      sizes={sizes}
+      sizes={entry && sizes ? cappedSizes(sizes) : sizes}
       width={width}
       height={height}
       loading={priority ? "eager" : (loading ?? "lazy")}

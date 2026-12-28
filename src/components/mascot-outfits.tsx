@@ -116,7 +116,7 @@ export function OutfitStraps({ outfit, figure, over }: { outfit: Outfit; figure:
       {straps.map((d, i) => {
         const side = over?.[i];
         return side ? (
-          <motion.g key={d} clipPath={side.clip} opacity={side.rest} style={{ opacity: side.live }}>
+          <motion.g key={d} data-part={i === 0 ? "strap-left" : "strap-right"} clipPath={side.clip} opacity={side.rest} style={{ opacity: side.live }}>
             <Strap d={d} />
           </motion.g>
         ) : (
@@ -210,15 +210,16 @@ export function OutfitHead({ outfit }: { outfit: Outfit }) {
   }
 }
 
-function Bubbles() {
-  const reduce = usePrefersReducedMotion();
-  // The same circles render either way, so the markup matches the server's while hydrating; with reduced motion they
-  // stay at their transparent start instead of rising.
+function Bubbles({ still }: { still: boolean }) {
+  const reduce = usePrefersReducedMotion() || still;
+  // The same circles render either way, so the markup matches the server's while hydrating; at rest and with reduced
+  // motion they stay at their transparent start instead of rising.
   return (
     <g fill={C.liquid} stroke={C.ink} strokeWidth={1}>
       {[0, 0.6, 1.2].map((delay, i) => (
         <motion.circle
           key={i}
+          data-part="bubble"
           cx={i === 1 ? 4 : -3}
           r={i === 1 ? 3.4 : 2.6}
           initial={{ cy: -30, opacity: 0 }}
@@ -240,7 +241,7 @@ export function Prop({ outfit, still }: { outfit: Outfit; still: boolean }) {
     case "science":
       return (
         <g transform="translate(0 20)">
-          {!still && <Bubbles />}
+          <Bubbles still={still} />
           <rect x={-5.5} y={-31} width={11} height={16} rx={2} fill={C.glass} {...thin} />
           <path d="M-5.5 -17 L-18 6 C-20 11 -17 15 -12 15 L12 15 C17 15 20 11 18 6 L5.5 -17Z" fill={C.glass} {...thin} />
           <path d="M-12.5 -2 L12.5 -2 L16 6 C17.5 10 15 12.6 11 12.6 L-11 12.6 C-15 12.6 -17.5 10 -16 6Z" fill={C.liquid} />
